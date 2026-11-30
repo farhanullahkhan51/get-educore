@@ -6,3 +6,11 @@
 - [x] Fee voucher: 3 copies on 1 page, "Scholarship" label, logo/address/phone/email/bank/class/section/fee lines
 - [x] Inquiry: WhatsApp number + editable fee structure (5 heads)
 - [x] Combine selected unpaid vouchers into one; short payments roll to next month
+- [ ] QR payment accounts with copy actions
+- [ ] Zero-padded student IDs (preserve existing identities)
+- [ ] Defaulters report with unpaid months, totals, and prolonged arrears flag
+- [ ] Tenant-configurable scheduled promotion and manual movement
+- [ ] Multi-grade, multi-structure itemized challans
+- [ ] Admissions grade picker and available-seat sections
+- [ ] Database-enforced one-time officer fee edits
+- [ ] New admission identification and fee breakdowns

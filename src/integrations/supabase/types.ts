@@ -1455,10 +1455,12 @@ export type Database = {
           fine_amount: number
           gross_amount: number
           id: string
+          is_new_admission: boolean
           issue_date: string
           line_items: Json
           merged_into: string | null
           notes: string | null
+          officer_edited_at: string | null
           paid_amount: number
           paid_on: string | null
           period_label: string | null
@@ -1480,10 +1482,12 @@ export type Database = {
           fine_amount?: number
           gross_amount: number
           id?: string
+          is_new_admission?: boolean
           issue_date?: string
           line_items?: Json
           merged_into?: string | null
           notes?: string | null
+          officer_edited_at?: string | null
           paid_amount?: number
           paid_on?: string | null
           period_label?: string | null
@@ -1505,10 +1509,12 @@ export type Database = {
           fine_amount?: number
           gross_amount?: number
           id?: string
+          is_new_admission?: boolean
           issue_date?: string
           line_items?: Json
           merged_into?: string | null
           notes?: string | null
+          officer_edited_at?: string | null
           paid_amount?: number
           paid_on?: string | null
           period_label?: string | null
@@ -2277,6 +2283,153 @@ export type Database = {
           },
         ]
       }
+      promotion_history: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          from_section: string | null
+          id: string
+          outcome: string
+          reason: string | null
+          run_id: string | null
+          student_id: string
+          tenant_id: string
+          to_section: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          from_section?: string | null
+          id?: string
+          outcome: string
+          reason?: string | null
+          run_id?: string | null
+          student_id: string
+          tenant_id: string
+          to_section?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          from_section?: string | null
+          id?: string
+          outcome?: string
+          reason?: string | null
+          run_id?: string | null
+          student_id?: string
+          tenant_id?: string
+          to_section?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotion_history_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "promotion_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotion_history_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotion_history_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      promotion_policies: {
+        Row: {
+          min_percent: number
+          require_fee_clearance: boolean
+          tenant_id: string
+        }
+        Insert: {
+          min_percent: number
+          require_fee_clearance?: boolean
+          tenant_id: string
+        }
+        Update: {
+          min_percent?: number
+          require_fee_clearance?: boolean
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotion_policies_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      promotion_runs: {
+        Row: {
+          academic_year: string
+          campus_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          mappings: Json
+          min_percent: number
+          require_fee_clearance: boolean
+          session_date: string
+          status: string
+          tenant_id: string
+          term: string
+        }
+        Insert: {
+          academic_year: string
+          campus_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mappings: Json
+          min_percent: number
+          require_fee_clearance: boolean
+          session_date: string
+          status?: string
+          tenant_id: string
+          term: string
+        }
+        Update: {
+          academic_year?: string
+          campus_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mappings?: Json
+          min_percent?: number
+          require_fee_clearance?: boolean
+          session_date?: string
+          status?: string
+          tenant_id?: string
+          term?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotion_runs_campus_id_fkey"
+            columns: ["campus_id"]
+            isOneToOne: false
+            referencedRelation: "campuses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotion_runs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       report_cards: {
         Row: {
           academic_year: string
@@ -2920,6 +3073,7 @@ export type Database = {
           guardian_occupation: string | null
           guardian_phone: string | null
           id: string
+          is_new_admission: boolean
           last_name: string
           monthly_fee: number | null
           phone_home: string | null
@@ -2948,6 +3102,7 @@ export type Database = {
           guardian_occupation?: string | null
           guardian_phone?: string | null
           id?: string
+          is_new_admission?: boolean
           last_name: string
           monthly_fee?: number | null
           phone_home?: string | null
@@ -2976,6 +3131,7 @@ export type Database = {
           guardian_occupation?: string | null
           guardian_phone?: string | null
           id?: string
+          is_new_admission?: boolean
           last_name?: string
           monthly_fee?: number | null
           phone_home?: string | null
@@ -3652,6 +3808,7 @@ export type Database = {
         Args: { _campus: string; _user: string }
         Returns: boolean
       }
+      cancel_promotion: { Args: { _run: string }; Returns: undefined }
       carry_forward_balances: { Args: { _targets: string[] }; Returns: number }
       claim_student_account: {
         Args: { _code: string; _phone: string }
@@ -3661,6 +3818,7 @@ export type Database = {
         Args: { _campus?: string; _since?: string }
         Returns: Json
       }
+      execute_promotion_internal: { Args: { _run: string }; Returns: number }
       fee_totals: { Args: { _campus?: string }; Returns: Json }
       fee_totals_monthly: {
         Args: { _campus?: string; _months?: number }
@@ -3669,6 +3827,17 @@ export type Database = {
       finance_pnl_monthly: {
         Args: { _campus?: string; _months?: number }
         Returns: Json
+      }
+      generate_itemized_challans: {
+        Args: {
+          _campus: string
+          _carry?: boolean
+          _classes: string[]
+          _due: string
+          _period: string
+          _structures: string[]
+        }
+        Returns: number
       }
       get_public_campuses: {
         Args: { _tenant_id: string }
@@ -3713,6 +3882,10 @@ export type Database = {
       merge_challans: {
         Args: { _due: string; _ids: string[] }
         Returns: string
+      }
+      move_student_grade: {
+        Args: { _reason: string; _section: string; _student: string }
+        Returns: undefined
       }
       my_billing_state: {
         Args: never
@@ -3770,6 +3943,19 @@ export type Database = {
       roll_challans_into: {
         Args: { _ids: string[]; _target: string }
         Returns: number
+      }
+      run_promotion: { Args: { _run: string }; Returns: number }
+      schedule_promotion: {
+        Args: {
+          _campus: string
+          _date: string
+          _fee: boolean
+          _mappings: Json
+          _percent: number
+          _term: string
+          _year: string
+        }
+        Returns: string
       }
       set_section_seat: {
         Args: { _seat_index: number; _section_id: string; _student_id: string }

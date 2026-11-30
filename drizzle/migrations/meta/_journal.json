@@ -92,6 +92,13 @@
       "when": 1795351329460,
       "tag": "0012_merged_vouchers_no_double_count",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796038086475,
+      "tag": "0013_fee_controls_and_session_promotions",
+      "breakpoints": true
     }
   ]
 }
