@@ -108,7 +108,49 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     enabled: typeof window !== "undefined",
   });
 
-  const hostTenant = data ?? null;
+  // Signed-in users always see their own institution's brand, whatever address they used.
+  const [userId, setUserId] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    supabase.auth.getSession().then(({ data: s }) => setUserId(s.session?.user.id ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setUserId(session?.user.id ?? null));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const { data: ownTenant } = useQuery({
+    queryKey: ["tenant-branding", "user", userId],
+    enabled: !!userId,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<TenantBranding | null> => {
+      const { data: profile } = await supabase.from("profiles").select("tenant_id").eq("id", userId!).maybeSingle();
+      const tenantId = profile?.tenant_id;
+      if (!tenantId) return null;
+      const [{ data: t }, { data: s }] = await Promise.all([
+        supabase.from("tenants").select("*").eq("id", tenantId).maybeSingle(),
+        supabase.from("tenant_settings").select("*").eq("tenant_id", tenantId).maybeSingle(),
+      ]);
+      if (!t) return null;
+      const { data: p } = t.plan_tier_id
+        ? await supabase.from("plan_tiers").select("*").eq("id", t.plan_tier_id).maybeSingle()
+        : { data: null };
+      return {
+        id: t.id, name: t.name, slug: t.slug, status: t.status, custom_domain: t.custom_domain,
+        logo_url: s?.logo_url ?? null, favicon_url: s?.favicon_url ?? null,
+        primary_color: s?.primary_color ?? null, secondary_color: s?.secondary_color ?? null,
+        accent_color: s?.accent_color ?? null, font: s?.font ?? null,
+        letterhead_url: s?.letterhead_url ?? null, signature_url: s?.signature_url ?? null,
+        email_sender_name: s?.email_sender_name ?? null,
+        default_currency: s?.default_currency ?? "USD", default_timezone: s?.default_timezone ?? "UTC",
+        academic_system: t.academic_system ?? "both",
+        plan_name: p?.name ?? null,
+        feature_flags: (p?.feature_flags ?? null) as Record<string, boolean> | null,
+        student_limit: p?.student_limit ?? null, campus_limit: p?.campus_limit ?? null,
+        staff_limit: p?.staff_limit ?? null, ai_message_limit: p?.ai_message_limit ?? null,
+      };
+    },
+  });
+
+  const hostTenant = (userId ? ownTenant : null) ?? data ?? null;
 
   const [preview, setPreviewState] = useState<TenantBranding | null>(() => readStoredPreview());
 

@@ -16,3 +16,4 @@
 - Only validated balance-carrying functions set the transaction-local carry-forward flag; never accept internal fee-edit flags from clients, so automatic accounting cannot unlock manual edits.
 - Promotion execution is an internal, non-client-callable scheduled function; public RPC wrappers verify the caller's tenant and administrative role before invoking it.
 - Keep fee arithmetic and eligibility helpers browser-safe and unit-tested; database regression fixtures must roll back so test records never enter the school roster.
+- Signed-in users get branding from their profile tenant (tenant-context), falling back to host resolution only when signed out; keeps white-label correct on the shared domain.
