@@ -108,6 +108,7 @@ export const SURFACES: Record<string, Surface> = {
     { id: "/import-export", label: "Import & Export" },
     { id: "/billing", label: "Billing & Plan" },
     { id: "/users", label: "Users & Roles" },
+    { id: "/branding", label: "Branding & Web Address" },
     { id: "/platform", label: "Platform Admin" },
   ]),
 

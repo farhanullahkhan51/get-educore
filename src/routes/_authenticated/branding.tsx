@@ -54,7 +54,7 @@ function BrandingPage() {
   });
 
   if (loading) return null;
-  if (!roles.includes("super_admin")) return <Navigate to="/dashboard" />;
+  if (!roles.some((r) => r === "super_admin" || r === "educore_ceo")) return <Navigate to="/dashboard" />;
   if (!tenantId) return <p className="p-6 text-muted-foreground">No institution found for your account.</p>;
 
   const domain = info.data?.domain ?? "";
