@@ -3066,6 +3066,7 @@ export type Database = {
           date_of_birth: string | null
           documents: Json | null
           father_cnic: string | null
+          fee_edited_at: string | null
           first_name: string
           gender: string | null
           grade: string | null
@@ -3095,6 +3096,7 @@ export type Database = {
           date_of_birth?: string | null
           documents?: Json | null
           father_cnic?: string | null
+          fee_edited_at?: string | null
           first_name: string
           gender?: string | null
           grade?: string | null
@@ -3124,6 +3126,7 @@ export type Database = {
           date_of_birth?: string | null
           documents?: Json | null
           father_cnic?: string | null
+          fee_edited_at?: string | null
           first_name?: string
           gender?: string | null
           grade?: string | null
@@ -3814,9 +3817,24 @@ export type Database = {
         Args: { _code: string; _phone: string }
         Returns: Json
       }
+      convert_inquiry_student: {
+        Args: {
+          _campus: string
+          _class: string
+          _code: string
+          _inquiry: string
+          _section: string
+          _system: Database["public"]["Enums"]["academic_system"]
+        }
+        Returns: Json
+      }
       dashboard_metrics: {
         Args: { _campus?: string; _since?: string }
         Returns: Json
+      }
+      edit_fee_challan: {
+        Args: { _changes: Json; _id: string }
+        Returns: undefined
       }
       execute_promotion_internal: { Args: { _run: string }; Returns: number }
       fee_totals: { Args: { _campus?: string }; Returns: Json }

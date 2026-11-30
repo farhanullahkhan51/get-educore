@@ -40,6 +40,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-info: var(--info);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -65,6 +66,7 @@
 }
 
 :root {
+  --info: oklch(0.5 0.16 250);
   --gold: oklch(0.74 0.11 82);
   --gold-foreground: oklch(0.2 0.04 255);
   --ivory: oklch(0.985 0.008 85);
@@ -128,6 +130,7 @@
 }
 
 .dark {
+  --info: oklch(0.75 0.13 250);
   --background: oklch(0.16 0.02 250);
   --foreground: oklch(0.96 0.005 85);
   --card: oklch(0.2 0.025 250);

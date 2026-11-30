@@ -146,7 +146,7 @@ const NAV: NavItem[] = [
     to: "/fees",
     label: "Fees & Finance",
     icon: Wallet,
-    roles: ["super_admin", "campus_admin", "finance_officer"],
+    roles: ["super_admin", "campus_admin", "finance_officer", "admissions_officer"],
     feature: "fees",
   },
   {

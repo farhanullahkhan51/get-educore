@@ -99,6 +99,27 @@
       "when": 1796038086475,
       "tag": "0013_fee_controls_and_session_promotions",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796038510745,
+      "tag": "0014_admission_scope_and_fee_edit_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796038608272,
+      "tag": "0015_confirmed_fee_edits",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796038828566,
+      "tag": "0016_fee_audit_and_verified_promotion_outcomes",
+      "breakpoints": true
     }
   ]
 }

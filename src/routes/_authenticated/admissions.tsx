@@ -10,13 +10,34 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { EditableTabs } from "@/components/layout/editable";
 import { toast } from "sonner";
-import { Phone, Mail, MapPin, Clock, ArrowRight, UserPlus, Search, ExternalLink } from "lucide-react";
+import {
+  Phone,
+  Mail,
+  MapPin,
+  Clock,
+  ArrowRight,
+  UserPlus,
+  Search,
+  ExternalLink,
+} from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { FeatureGate } from "@/components/layout/feature-gate";
@@ -28,6 +49,19 @@ import { ActiveFilterChip, FilteredEmptyState } from "@/components/layout/filter
 import { trackChipCls, trackTextCls } from "@/components/layout/track-heading";
 
 export const Route = createFileRoute("/_authenticated/admissions")({
+  head: () => ({
+    meta: [
+      { title: "Admissions | EduCore" },
+      {
+        name: "description",
+        content: "Manage inquiries and enroll students into grades with available seats.",
+      },
+      { property: "og:title", content: "Admissions | EduCore" },
+      { property: "og:description", content: "Manage inquiries and student enrollment." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: GatedAdmissionsPage,
 });
 
@@ -101,14 +135,21 @@ function AdmissionsPage() {
 
   const { data: campuses } = useQuery({
     queryKey: ["campuses"],
-    queryFn: async () => (await supabase.from("campuses").select("id, name, academic_system").order("name")).data ?? [],
+    queryFn: async () =>
+      (await supabase.from("campuses").select("id, name, academic_system").order("name")).data ??
+      [],
   });
 
   const { data: inquiries, isLoading } = useQuery({
     queryKey: ["inquiries"],
     queryFn: async () => {
-      const data = await fetchAllRows<any>((from, to) =>
-        supabase.from("inquiries").select("*").order("created_at", { ascending: false }).range(from, to) as any,
+      const data = await fetchAllRows<any>(
+        (from, to) =>
+          supabase
+            .from("inquiries")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .range(from, to) as any,
       );
       const error = null as { message: string } | null;
       if (error) throw error;
@@ -123,7 +164,12 @@ function AdmissionsPage() {
         _campus: campusFilter === "all" ? undefined : campusFilter,
       });
       if (error) throw error;
-      return (data ?? {}) as unknown as { new?: number; active?: number; converted?: number; lost?: number };
+      return (data ?? {}) as unknown as {
+        new?: number;
+        active?: number;
+        converted?: number;
+        lost?: number;
+      };
     },
   });
 
@@ -152,7 +198,7 @@ function AdmissionsPage() {
   const arranged = useArranged<Inquiry>(filtered, layout, {
     group: {
       track: (i) => trackLabel(i.academic_system),
-      campus: (i) => (i.campus_id ? campusMap.get(i.campus_id) ?? "—" : "No campus"),
+      campus: (i) => (i.campus_id ? (campusMap.get(i.campus_id) ?? "—") : "No campus"),
       status: (i) => COLUMNS.find((c) => c.status === i.status)?.label ?? i.status,
     },
     filter: {
@@ -171,7 +217,13 @@ function AdmissionsPage() {
   const cellCls = densityCell(layout.density);
 
   const grouped = useMemo(() => {
-    const map: Record<Status, Inquiry[]> = { new: [], contacted: [], visited: [], converted: [], lost: [] };
+    const map: Record<Status, Inquiry[]> = {
+      new: [],
+      contacted: [],
+      visited: [],
+      converted: [],
+      lost: [],
+    };
     for (const i of inView) map[i.status].push(i);
     return map;
   }, [inView]);
@@ -212,27 +264,40 @@ function AdmissionsPage() {
         <StatCard label="New" value={totalNew} hint="Awaiting first contact" />
         <StatCard label="Active pipeline" value={totalActive} hint="Not yet decided" />
         <StatCard label="Converted" value={Number(totals?.converted ?? 0)} hint="Became students" />
-        <StatCard label="Conversion rate" value={conversionRate === null ? "—" : `${conversionRate}%`} hint="Converted ÷ decided" />
+        <StatCard
+          label="Conversion rate"
+          value={conversionRate === null ? "—" : `${conversionRate}%`}
+          hint="Converted ÷ decided"
+        />
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px] max-w-sm">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Search name, phone, email…" className="pl-8" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input
+            placeholder="Search name, phone, email…"
+            className="pl-8"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
         <Select value={campusFilter} onValueChange={setCampusFilter}>
-          <SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-[200px]">
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All campuses</SelectItem>
-            {campuses?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+            {campuses?.map((c) => (
+              <SelectItem key={c.id} value={c.id}>
+                {c.name}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
         <ActiveFilterChip module="admissions" />
       </div>
 
-
       <EditableTabs scope="module:admissions" fallback="board">
-
         <TabsContent value="board" className="mt-4">
           <div className="grid gap-4 xl:grid-cols-5 md:grid-cols-2">
             {COLUMNS.map((col) => (
@@ -240,7 +305,9 @@ function AdmissionsPage() {
                 <div className={`border-b border-border px-3 py-2.5 ${HEADER_STYLES[col.status]}`}>
                   <div className="flex items-center justify-between">
                     <div className="text-sm font-semibold">{col.label}</div>
-                    <Badge variant="outline" className={STATUS_STYLES[col.status]}>{grouped[col.status].length}</Badge>
+                    <Badge variant="outline" className={STATUS_STYLES[col.status]}>
+                      {grouped[col.status].length}
+                    </Badge>
                   </div>
                   <p className={`mt-0.5 text-xs ${HEADER_HINT_STYLES[col.status]}`}>{col.hint}</p>
                 </div>
@@ -256,7 +323,10 @@ function AdmissionsPage() {
                       campusName={inq.campus_id ? campusMap.get(inq.campus_id) : null}
                       onSelect={() => setSelected(inq)}
                       onMove={(s) => updateStatus(inq.id, s)}
-                      onConvert={() => { setSelected(inq); setConvertOpen(true); }}
+                      onConvert={() => {
+                        setSelected(inq);
+                        setConvertOpen(true);
+                      }}
                     />
                   ))}
                 </div>
@@ -270,10 +340,14 @@ function AdmissionsPage() {
             <div key={group.key || "all"} className="space-y-2">
               {group.label && (
                 <div className="flex items-center gap-3">
-                  <h2 className={`font-serif text-sm font-semibold uppercase tracking-wide ${trackTextCls(group.label)}`}>
+                  <h2
+                    className={`font-serif text-sm font-semibold uppercase tracking-wide ${trackTextCls(group.label)}`}
+                  >
                     {group.label}
                   </h2>
-                  <span className={`rounded border px-1.5 py-0.5 text-[11px] ${trackChipCls(group.label)}`}>
+                  <span
+                    className={`rounded border px-1.5 py-0.5 text-[11px] ${trackChipCls(group.label)}`}
+                  >
                     {group.rows.length}
                   </span>
                   <div className="h-px flex-1 bg-border" />
@@ -291,8 +365,14 @@ function AdmissionsPage() {
                         <div>
                           <div className="font-medium">{inq.student_name}</div>
                           <div className="text-xs text-muted-foreground">
-                            {showCol("guardian") && <>{inq.guardian_name} · {inq.guardian_phone}</>}
-                            {showCol("campus") && inq.campus_id && <> · {campusMap.get(inq.campus_id)}</>}
+                            {showCol("guardian") && (
+                              <>
+                                {inq.guardian_name} · {inq.guardian_phone}
+                              </>
+                            )}
+                            {showCol("campus") && inq.campus_id && (
+                              <> · {campusMap.get(inq.campus_id)}</>
+                            )}
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
@@ -301,7 +381,9 @@ function AdmissionsPage() {
                               {formatDistanceToNow(new Date(inq.created_at), { addSuffix: true })}
                             </span>
                           )}
-                          <Badge variant="outline" className={STATUS_STYLES[inq.status]}>{inq.status}</Badge>
+                          <Badge variant="outline" className={STATUS_STYLES[inq.status]}>
+                            {inq.status}
+                          </Badge>
                         </div>
                       </button>
                     ))}
@@ -327,7 +409,7 @@ function AdmissionsPage() {
       <InquiryDetailDialog
         inquiry={selected}
         open={!!selected && !convertOpen}
-        campusName={selected?.campus_id ? campusMap.get(selected.campus_id) ?? null : null}
+        campusName={selected?.campus_id ? (campusMap.get(selected.campus_id) ?? null) : null}
         onClose={() => setSelected(null)}
         onMove={(s) => selected && updateStatus(selected.id, s)}
         onConvert={() => setConvertOpen(true)}
@@ -336,8 +418,18 @@ function AdmissionsPage() {
       <ConvertDialog
         inquiry={selected}
         open={convertOpen}
-        onClose={() => { setConvertOpen(false); }}
-        onDone={() => { setConvertOpen(false); setSelected(null); qc.invalidateQueries({ queryKey: ["inquiries"] }); qc.invalidateQueries({ queryKey: ["students"] }); }}
+        onClose={() => {
+          setConvertOpen(false);
+        }}
+        onDone={() => {
+          setConvertOpen(false);
+          setSelected(null);
+          qc.invalidateQueries({ queryKey: ["inquiries"] });
+          qc.invalidateQueries({ queryKey: ["students"] });
+          for (const key of ["students-min", "class-students", "section-capacity", "admission-seats", "plan-usage", "dashboard"]) {
+            qc.invalidateQueries({ queryKey: [key] });
+          }
+        }}
       />
 
       <NewInquiryDialog
@@ -345,7 +437,10 @@ function AdmissionsPage() {
         onClose={() => setNewOpen(false)}
         campuses={campuses ?? []}
         defaultCampusId={user?.campusId ?? null}
-        onDone={() => { setNewOpen(false); qc.invalidateQueries({ queryKey: ["inquiries"] }); }}
+        onDone={() => {
+          setNewOpen(false);
+          qc.invalidateQueries({ queryKey: ["inquiries"] });
+        }}
       />
     </>
   );
@@ -364,7 +459,11 @@ function StatCard({ label, value, hint }: { label: string; value: number | strin
 }
 
 function InquiryCard({
-  inq, campusName, onSelect, onMove, onConvert,
+  inq,
+  campusName,
+  onSelect,
+  onMove,
+  onConvert,
 }: {
   inq: Inquiry;
   campusName: string | null | undefined;
@@ -391,7 +490,8 @@ function InquiryCard({
           <Phone className="h-3 w-3" /> {inq.guardian_phone}
         </div>
         <div className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
-          <Clock className="h-3 w-3" /> {formatDistanceToNow(new Date(inq.created_at), { addSuffix: true })}
+          <Clock className="h-3 w-3" />{" "}
+          {formatDistanceToNow(new Date(inq.created_at), { addSuffix: true })}
         </div>
       </button>
       <div className="mt-3 flex gap-1.5">
@@ -400,12 +500,22 @@ function InquiryCard({
             Convert
           </Button>
         ) : next ? (
-          <Button size="sm" variant="outline" className="h-7 flex-1 text-xs" onClick={() => onMove(next)}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7 flex-1 text-xs"
+            onClick={() => onMove(next)}
+          >
             <ArrowRight className="mr-1 h-3 w-3" /> {next}
           </Button>
         ) : null}
         {inq.status !== "lost" && inq.status !== "converted" && (
-          <Button size="sm" variant="ghost" className="h-7 text-xs text-muted-foreground" onClick={() => onMove("lost")}>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 text-xs text-muted-foreground"
+            onClick={() => onMove("lost")}
+          >
             Lost
           </Button>
         )}
@@ -415,7 +525,12 @@ function InquiryCard({
 }
 
 function InquiryDetailDialog({
-  inquiry, open, campusName, onClose, onMove, onConvert,
+  inquiry,
+  open,
+  campusName,
+  onClose,
+  onMove,
+  onConvert,
 }: {
   inquiry: Inquiry | null;
   open: boolean;
@@ -431,8 +546,12 @@ function InquiryDetailDialog({
         <DialogHeader>
           <DialogTitle className="font-serif text-2xl">{inquiry.student_name}</DialogTitle>
           <div className="flex items-center gap-2 pt-1">
-            <Badge variant="outline" className={STATUS_STYLES[inquiry.status]}>{inquiry.status}</Badge>
-            {inquiry.source && <span className="text-xs text-muted-foreground">via {inquiry.source}</span>}
+            <Badge variant="outline" className={STATUS_STYLES[inquiry.status]}>
+              {inquiry.status}
+            </Badge>
+            {inquiry.source && (
+              <span className="text-xs text-muted-foreground">via {inquiry.source}</span>
+            )}
             <span className="text-xs text-muted-foreground">
               · {formatDistanceToNow(new Date(inquiry.created_at), { addSuffix: true })}
             </span>
@@ -447,17 +566,59 @@ function InquiryDetailDialog({
             <Row k="Previous school">{inquiry.previous_school ?? "—"}</Row>
           </DetailBlock>
           <DetailBlock title="Guardian">
-            <Row k="Name">{inquiry.guardian_name}{inquiry.guardian_relation ? ` (${inquiry.guardian_relation})` : ""}</Row>
-            <Row k="Phone"><a className="hover:underline" href={`tel:${inquiry.guardian_phone}`}><Phone className="mr-1 inline h-3 w-3" />{inquiry.guardian_phone}</a></Row>
-            {(inquiry as any).whatsapp_number && <Row k="WhatsApp"><a className="hover:underline" href={`https://wa.me/${String((inquiry as any).whatsapp_number).replace(/\D/g, "").replace(/^0/, "92")}`} target="_blank" rel="noreferrer">{(inquiry as any).whatsapp_number}</a></Row>}
-            {(inquiry as any).fee_plan && FEE_HEADS.map((h) => <Row key={h.key} k={h.label}>PKR {Number((inquiry as any).fee_plan[h.key] ?? 0).toLocaleString()}</Row>)}
-            {inquiry.guardian_email && <Row k="Email"><a className="hover:underline" href={`mailto:${inquiry.guardian_email}`}><Mail className="mr-1 inline h-3 w-3" />{inquiry.guardian_email}</a></Row>}
-            {inquiry.address && <Row k="Address"><MapPin className="mr-1 inline h-3 w-3" />{inquiry.address}</Row>}
+            <Row k="Name">
+              {inquiry.guardian_name}
+              {inquiry.guardian_relation ? ` (${inquiry.guardian_relation})` : ""}
+            </Row>
+            <Row k="Phone">
+              <a className="hover:underline" href={`tel:${inquiry.guardian_phone}`}>
+                <Phone className="mr-1 inline h-3 w-3" />
+                {inquiry.guardian_phone}
+              </a>
+            </Row>
+            {(inquiry as any).whatsapp_number && (
+              <Row k="WhatsApp">
+                <a
+                  className="hover:underline"
+                  href={`https://wa.me/${String((inquiry as any).whatsapp_number)
+                    .replace(/\D/g, "")
+                    .replace(/^0/, "92")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {(inquiry as any).whatsapp_number}
+                </a>
+              </Row>
+            )}
+            {(inquiry as any).fee_plan &&
+              FEE_HEADS.map((h) => (
+                <Row key={h.key} k={h.label}>
+                  PKR {Number((inquiry as any).fee_plan[h.key] ?? 0).toLocaleString()}
+                </Row>
+              ))}
+            {inquiry.guardian_email && (
+              <Row k="Email">
+                <a className="hover:underline" href={`mailto:${inquiry.guardian_email}`}>
+                  <Mail className="mr-1 inline h-3 w-3" />
+                  {inquiry.guardian_email}
+                </a>
+              </Row>
+            )}
+            {inquiry.address && (
+              <Row k="Address">
+                <MapPin className="mr-1 inline h-3 w-3" />
+                {inquiry.address}
+              </Row>
+            )}
           </DetailBlock>
           <DetailBlock title="Preferences" className="md:col-span-2">
             <Row k="Campus">{campusName ?? "—"}</Row>
             <Row k="Academic system">{inquiry.academic_system ?? "—"}</Row>
-            {inquiry.notes && <Row k="Notes"><span className="whitespace-pre-wrap">{inquiry.notes}</span></Row>}
+            {inquiry.notes && (
+              <Row k="Notes">
+                <span className="whitespace-pre-wrap">{inquiry.notes}</span>
+              </Row>
+            )}
           </DetailBlock>
         </div>
 
@@ -465,18 +626,28 @@ function InquiryDetailDialog({
           <div className="mr-auto flex items-center gap-2">
             <Label className="text-xs text-muted-foreground">Move to</Label>
             <Select value={inquiry.status} onValueChange={(s) => onMove(s as Status)}>
-              <SelectTrigger className="w-[160px] h-8"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-[160px] h-8">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
-                {COLUMNS.map((c) => <SelectItem key={c.status} value={c.status}>{c.label}</SelectItem>)}
+                {COLUMNS.map((c) => (
+                  <SelectItem key={c.status} value={c.status}>
+                    {c.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
           {inquiry.status !== "converted" && (
-            <Button onClick={onConvert}><UserPlus className="mr-1 h-4 w-4" /> Convert to student</Button>
+            <Button onClick={onConvert}>
+              <UserPlus className="mr-1 h-4 w-4" /> Convert to student
+            </Button>
           )}
           {inquiry.status === "converted" && inquiry.converted_student_id && (
             <Button variant="outline" asChild>
-              <a href={`/students`}><ExternalLink className="mr-1 h-4 w-4" /> View in Students</a>
+              <a href={`/students`}>
+                <ExternalLink className="mr-1 h-4 w-4" /> View in Students
+              </a>
             </Button>
           )}
         </DialogFooter>
@@ -485,7 +656,15 @@ function InquiryDetailDialog({
   );
 }
 
-function DetailBlock({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+function DetailBlock({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <div className={className}>
       <div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">{title}</div>
@@ -505,7 +684,11 @@ function Row({ k, children }: { k: string; children: React.ReactNode }) {
 
 // ─── New inquiry (staff walk-in) ──────────────────────────────────────────
 function NewInquiryDialog({
-  open, onClose, campuses, defaultCampusId, onDone,
+  open,
+  onClose,
+  campuses,
+  defaultCampusId,
+  onDone,
 }: {
   open: boolean;
   onClose: () => void;
@@ -519,7 +702,14 @@ function NewInquiryDialog({
   const { data: structures } = useQuery({
     queryKey: ["fee_structures", "inquiry", campusId],
     enabled: !!campusId,
-    queryFn: async () => (await supabase.from("fee_structures").select("name, category, amount, class_id, active").eq("campus_id", campusId).eq("active", true)).data ?? [],
+    queryFn: async () =>
+      (
+        await supabase
+          .from("fee_structures")
+          .select("name, category, amount, class_id, active")
+          .eq("campus_id", campusId)
+          .eq("active", true)
+      ).data ?? [],
   });
   const defaults = defaultFeePlan((structures ?? []) as any);
   const [plan, setPlan] = useState<Partial<FeePlan>>({});
@@ -543,7 +733,11 @@ function NewInquiryDialog({
       guardian_email: (fd.get("guardian_email") as string) || null,
       grade_applying_for: (fd.get("grade_applying_for") as string) || null,
       campus_id: campusId || null,
-      academic_system: (fd.get("academic_system") as AcademicSystem) || (selectedCampus?.academic_system === "both" ? null : selectedCampus?.academic_system ?? null),
+      academic_system:
+        (fd.get("academic_system") as AcademicSystem) ||
+        (selectedCampus?.academic_system === "both"
+          ? null
+          : (selectedCampus?.academic_system ?? null)),
       notes: (fd.get("notes") as string) || null,
       whatsapp_number: String(fd.get("whatsapp_number") ?? "").trim() || null,
       fee_plan: Object.fromEntries(FEE_HEADS.map((h) => [h.key, Number(feeOf(h.key)) || 0])) as any,
@@ -559,7 +753,9 @@ function NewInquiryDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle className="font-serif">Log a walk-in inquiry</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle className="font-serif">Log a walk-in inquiry</DialogTitle>
+        </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2 col-span-2">
@@ -573,9 +769,15 @@ function NewInquiryDialog({
             <div className="space-y-2">
               <Label>Campus</Label>
               <Select value={campusId} onValueChange={setCampusId}>
-                <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select" />
+                </SelectTrigger>
                 <SelectContent>
-                  {campuses.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                  {campuses.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -583,7 +785,9 @@ function NewInquiryDialog({
               <div className="space-y-2 col-span-2">
                 <Label>Academic system</Label>
                 <Select name="academic_system">
-                  <SelectTrigger><SelectValue placeholder="Board or Cambridge" /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Board or Cambridge" />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="board">Board</SelectItem>
                     <SelectItem value="cambridge">Cambridge</SelectItem>
@@ -610,19 +814,38 @@ function NewInquiryDialog({
             <div className="col-span-2 space-y-2 rounded-md border p-3">
               <div className="flex items-baseline justify-between">
                 <Label>Fee structure</Label>
-                <span className="text-xs text-muted-foreground">{campusId ? "School's standard fees — change any amount to give a discount" : "Choose a campus to load the school's fees"}</span>
+                <span className="text-xs text-muted-foreground">
+                  {campusId
+                    ? "School's standard fees — change any amount to give a discount"
+                    : "Choose a campus to load the school's fees"}
+                </span>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {FEE_HEADS.map((h) => (
                   <div key={h.key} className="space-y-1">
                     <span className="text-xs text-muted-foreground">{h.label}</span>
-                    <Input type="number" min="0" step="1" value={feeOf(h.key)}
-                      onChange={(e) => setPlan((p) => ({ ...p, [h.key]: e.target.value === "" ? 0 : Number(e.target.value) }))} />
+                    <Input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={feeOf(h.key)}
+                      onChange={(e) =>
+                        setPlan((p) => ({
+                          ...p,
+                          [h.key]: e.target.value === "" ? 0 : Number(e.target.value),
+                        }))
+                      }
+                    />
                   </div>
                 ))}
                 <div className="space-y-1">
                   <span className="text-xs text-muted-foreground">Total</span>
-                  <div className="flex h-9 items-center font-medium tabular-nums">PKR {planTotal(Object.fromEntries(FEE_HEADS.map((h) => [h.key, feeOf(h.key)]))).toLocaleString()}</div>
+                  <div className="flex h-9 items-center font-medium tabular-nums">
+                    PKR{" "}
+                    {planTotal(
+                      Object.fromEntries(FEE_HEADS.map((h) => [h.key, feeOf(h.key)])),
+                    ).toLocaleString()}
+                  </div>
                 </div>
               </div>
             </div>
@@ -632,7 +855,9 @@ function NewInquiryDialog({
             </div>
           </div>
           <DialogFooter>
-            <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Log inquiry"}</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Saving…" : "Log inquiry"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -642,7 +867,10 @@ function NewInquiryDialog({
 
 // ─── Convert inquiry → student ───────────────────────────────────────────
 function ConvertDialog({
-  inquiry, open, onClose, onDone,
+  inquiry,
+  open,
+  onClose,
+  onDone,
 }: {
   inquiry: Inquiry | null;
   open: boolean;
@@ -650,6 +878,7 @@ function ConvertDialog({
   onDone: () => void;
 }) {
   const [saving, setSaving] = useState(false);
+  const [system, setSystem] = useState<"board" | "cambridge" | "">("");
   const [campusId, setCampusId] = useState<string>("");
   const [programId, setProgramId] = useState<string>("");
   const [classId, setClassId] = useState<string>("");
@@ -657,26 +886,80 @@ function ConvertDialog({
 
   const { data: campuses } = useQuery({
     queryKey: ["campuses"],
-    queryFn: async () => (await supabase.from("campuses").select("id, name, academic_system").order("name")).data ?? [],
+    queryFn: async () =>
+      (await supabase.from("campuses").select("id, name, academic_system").order("name")).data ??
+      [],
   });
   const effectiveCampusId = campusId || inquiry?.campus_id || "";
   const { data: programs } = useQuery({
     queryKey: ["programs", effectiveCampusId],
     enabled: !!effectiveCampusId,
-    queryFn: async () => (await supabase.from("programs").select("id, name").eq("campus_id", effectiveCampusId).order("name")).data ?? [],
+    queryFn: async () =>
+      (
+        await supabase
+          .from("programs")
+          .select("id, name")
+          .eq("campus_id", effectiveCampusId)
+          .order("name")
+      ).data ?? [],
   });
   const effectiveProgramId = programId || inquiry?.program_id || "";
+  const activeSystem =
+    system ||
+    (inquiry?.academic_system === "cambridge"
+      ? "cambridge"
+      : campuses?.find((c) => c.id === effectiveCampusId)?.academic_system === "cambridge"
+        ? "cambridge"
+        : "board");
   const { data: classes } = useQuery({
-    queryKey: ["classes", effectiveProgramId],
-    enabled: !!effectiveProgramId,
-    queryFn: async () => (await supabase.from("classes").select("id, name").eq("program_id", effectiveProgramId).order("name")).data ?? [],
+    queryKey: ["admission-grades", effectiveCampusId, effectiveProgramId, activeSystem],
+    enabled: !!effectiveCampusId,
+    queryFn: async () => {
+      let q = supabase
+        .from("classes")
+        .select("id, name")
+        .eq("campus_id", effectiveCampusId)
+        .in("academic_system", [activeSystem, "both"]);
+      if (effectiveProgramId) q = q.eq("program_id", effectiveProgramId);
+      const { data, error } = await q.order("name");
+      if (error) throw error;
+      return data ?? [];
+    },
   });
   const { data: sections } = useQuery({
     queryKey: ["sections", classId],
     enabled: !!classId,
-    queryFn: async () => (await supabase.from("sections").select("id, name").eq("class_id", classId).order("name")).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("sections")
+        .select("id, name, capacity")
+        .eq("class_id", classId)
+        .order("name");
+      if (error) throw error;
+      return data ?? [];
+    },
   });
 
+  const { data: enrolled = [] } = useQuery({
+    queryKey: ["admission-seats", classId],
+    enabled: !!classId,
+    queryFn: () =>
+      fetchAllRows((from, to) =>
+        supabase
+          .from("students")
+          .select("id,section_id")
+          .eq("class_id", classId)
+          .eq("status", "active")
+          .order("id")
+          .range(from, to),
+      ),
+  });
+  const seats = (id: string) =>
+    Math.max(
+      0,
+      (sections?.find((v) => v.id === id)?.capacity ?? 0) -
+        enrolled.filter((v) => v.section_id === id).length,
+    );
   if (!inquiry) return null;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -684,62 +967,40 @@ function ConvertDialog({
     if (!inquiry) return;
     const fd = new FormData(e.currentTarget);
     const finalCampusId = effectiveCampusId;
-    if (!finalCampusId) { toast.error("Choose a campus"); return; }
+    if (!finalCampusId) {
+      toast.error("Choose a campus");
+      return;
+    }
 
     const [firstName, ...rest] = inquiry.student_name.trim().split(/\s+/);
     const lastName = rest.join(" ") || firstName;
 
     const studentCode = String(fd.get("student_code") ?? "").trim();
-    if (studentCode && !/^\d{5}$/.test(studentCode)) { toast.error("Student ID must be exactly 5 digits"); return; }
-
-    const acadSystem = (fd.get("academic_system") as AcademicSystem) || inquiry.academic_system || "board";
-    const grade = String(fd.get("grade") ?? "").trim() || inquiry.grade_applying_for || null;
-
-    setSaving(true);
-    const { data: student, error: studentErr } = await supabase
-      .from("students")
-      .insert({
-        campus_id: finalCampusId,
-        student_code: studentCode,
-        first_name: firstName,
-        last_name: lastName,
-        date_of_birth: inquiry.student_dob,
-        gender: inquiry.student_gender,
-        guardian_name: inquiry.guardian_name,
-        guardian_phone: inquiry.guardian_phone,
-        address: inquiry.address,
-        program_id: effectiveProgramId || null,
-        class_id: classId || null,
-        section_id: sectionId || null,
-        monthly_fee: (inquiry as any).fee_plan?.tuition ?? null,
-        grade,
-        academic_system: acadSystem === "both" ? "board" : acadSystem,
-        status: "active",
-      })
-      .select("id, student_code")
-      .single();
-
-    if (studentErr || !student) {
-      setSaving(false);
-      return toast.error(studentErr?.message ?? "Failed to create student");
+    if (studentCode && !/^\d{5}$/.test(studentCode)) {
+      toast.error("Student ID must be exactly 5 digits");
+      return;
     }
 
-    const { error: updateErr } = await supabase
-      .from("inquiries")
-      .update({
-        status: "converted",
-        converted_student_id: student.id,
-        converted_at: new Date().toISOString(),
-      })
-      .eq("id", inquiry.id);
+    if (!classId || !sectionId || seats(sectionId) <= 0)
+      return toast.error("Select a grade and a section with available seats");
+    setSaving(true);
+    const { data: student, error } = await supabase.rpc("convert_inquiry_student", {
+      _inquiry: inquiry.id,
+      _campus: finalCampusId,
+      _class: classId,
+      _section: sectionId,
+      _code: studentCode,
+      _system: activeSystem,
+    });
     setSaving(false);
-
-    if (updateErr) return toast.error(updateErr.message);
-    toast.success(`${inquiry.student_name} enrolled as ${student.student_code}`);
+    if (error || !student) return toast.error(error?.message ?? "Could not enroll student");
+    const result = student as { student_code: string };
+    toast.success(`${inquiry.student_name} enrolled as ${result.student_code}`);
     onDone();
   }
 
-  const campusIsBoth = campuses?.find((c) => c.id === effectiveCampusId)?.academic_system === "both";
+  const campusIsBoth =
+    campuses?.find((c) => c.id === effectiveCampusId)?.academic_system === "both";
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -747,37 +1008,60 @@ function ConvertDialog({
         <DialogHeader>
           <DialogTitle className="font-serif">Convert to student</DialogTitle>
           <p className="text-sm text-muted-foreground pt-1">
-            Enroll {inquiry.student_name} into a campus, program, and section. A student ID is generated automatically.
+            Enroll {inquiry.student_name} into a campus, program, and section. A student ID is
+            generated automatically.
           </p>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label>Student ID</Label>
-              <Input name="student_code" placeholder="Auto (5 digits)" inputMode="numeric" pattern="\d{5}" maxLength={5} />
-            </div>
-            <div className="space-y-2">
-              <Label>Grade</Label>
               <Input
-                name="grade"
-                defaultValue={inquiry.grade_applying_for ?? ""}
-                placeholder={inquiry.grade_applying_for ? undefined : "e.g. Class 9"}
+                name="student_code"
+                placeholder="Auto (5 digits)"
+                inputMode="numeric"
+                pattern="\d{5}"
+                maxLength={5}
               />
             </div>
             <div className="space-y-2 col-span-2">
               <Label>Campus</Label>
-              <Select value={effectiveCampusId} onValueChange={(v) => { setCampusId(v); setProgramId(""); setClassId(""); setSectionId(""); }}>
-                <SelectTrigger><SelectValue placeholder="Select campus" /></SelectTrigger>
+              <Select
+                value={effectiveCampusId}
+                onValueChange={(v) => {
+                  setCampusId(v);
+                  setProgramId("");
+                  setClassId("");
+                  setSectionId("");
+                  setSystem("");
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select campus" />
+                </SelectTrigger>
                 <SelectContent>
-                  {campuses?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                  {campuses?.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             {campusIsBoth && (
               <div className="space-y-2 col-span-2">
                 <Label>Academic system</Label>
-                <Select name="academic_system" defaultValue={inquiry.academic_system ?? "board"}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                <Select
+                  value={activeSystem}
+                  onValueChange={(v) => {
+                    setSystem(v === "cambridge" ? "cambridge" : "board");
+                    setClassId("");
+                    setSectionId("");
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="board">Board</SelectItem>
                     <SelectItem value="cambridge">Cambridge</SelectItem>
@@ -787,34 +1071,70 @@ function ConvertDialog({
             )}
             <div className="space-y-2">
               <Label>Program</Label>
-              <Select value={effectiveProgramId} onValueChange={(v) => { setProgramId(v); setClassId(""); setSectionId(""); }} disabled={!effectiveCampusId}>
-                <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+              <Select
+                value={effectiveProgramId}
+                onValueChange={(v) => {
+                  setProgramId(v);
+                  setClassId("");
+                  setSectionId("");
+                }}
+                disabled={!effectiveCampusId}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select" />
+                </SelectTrigger>
                 <SelectContent>
-                  {programs?.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                  {programs?.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Class</Label>
-              <Select value={classId} onValueChange={(v) => { setClassId(v); setSectionId(""); }} disabled={!effectiveProgramId}>
-                <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+              <Label>Grade</Label>
+              <Select
+                value={classId}
+                onValueChange={(v) => {
+                  setClassId(v);
+                  setSectionId("");
+                }}
+                disabled={!effectiveCampusId}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select" />
+                </SelectTrigger>
                 <SelectContent>
-                  {classes?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                  {classes?.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2 col-span-2">
               <Label>Section</Label>
               <Select value={sectionId} onValueChange={setSectionId} disabled={!classId}>
-                <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select" />
+                </SelectTrigger>
                 <SelectContent>
-                  {sections?.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                  {sections?.map((s) => (
+                    <SelectItem key={s.id} value={s.id} disabled={seats(s.id) <= 0}>
+                      {s.name} · {seats(s.id)} seats available / {s.capacity ?? 0}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
           </div>
           <DialogFooter>
-            <Button type="submit" disabled={saving}>
+            <Button
+              type="submit"
+              disabled={saving || !classId || !sectionId || seats(sectionId) <= 0}
+            >
               {saving ? "Enrolling…" : "Enroll student"}
             </Button>
           </DialogFooter>
