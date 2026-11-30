@@ -165,7 +165,7 @@ const NAV: NavItem[] = [
   { to: "/billing", label: "Billing & Plan", icon: Wallet, roles: ["super_admin"] },
   { to: "/users", label: "Users & Roles", icon: UserCog, roles: ["super_admin"] },
   { to: "/branding", label: "Branding & Web Address", icon: Palette, roles: ["super_admin"] },
-  { to: "/platform", label: "Platform Admin", icon: ShieldCheck, roles: ["super_admin"] },
+  { to: "/platform", label: "Platform Admin", icon: ShieldCheck, roles: ["educore_ceo"] },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {

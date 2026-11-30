@@ -65,7 +65,7 @@ type Subscription = {
 function PlatformPage() {
   const { data: user, isLoading } = useCurrentUser();
   if (isLoading) return null;
-  if (!user?.roles.includes("super_admin")) return <Navigate to="/dashboard" />;
+  if (!user?.roles.includes("educore_ceo")) return <Navigate to="/dashboard" />;
 
   return (
     <div>
