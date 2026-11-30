@@ -877,7 +877,7 @@ export type Database = {
           status?: string
           student_id: string
           submitted_at?: string | null
-          tenant_id: string
+          tenant_id?: string
           updated_at?: string
         }
         Update: {
@@ -937,7 +937,7 @@ export type Database = {
           percentage?: number | null
           remarks?: string | null
           status?: string
-          tenant_id: string
+          tenant_id?: string
           ums?: number | null
           updated_at?: string
         }
@@ -987,7 +987,7 @@ export type Database = {
           registration_id: string
           subject_name: string
           syllabus_code: string
-          tenant_id: string
+          tenant_id?: string
           tier?: string | null
           updated_at?: string
         }
@@ -1099,7 +1099,7 @@ export type Database = {
           staff_id?: string | null
           status?: Database["public"]["Enums"]["certificate_status"]
           student_id?: string | null
-          tenant_id: string
+          tenant_id?: string
           title: string
           type: Database["public"]["Enums"]["certificate_type"]
           updated_at?: string
@@ -1405,7 +1405,7 @@ export type Database = {
           reference?: string | null
           status?: string
           tax_amount?: number
-          tenant_id: string
+          tenant_id?: string
           updated_at?: string
           voucher_no?: string | null
         }
@@ -2305,7 +2305,7 @@ export type Database = {
           reason?: string | null
           run_id?: string | null
           student_id: string
-          tenant_id: string
+          tenant_id?: string
           to_section?: string | null
         }
         Update: {
@@ -2353,7 +2353,7 @@ export type Database = {
         Insert: {
           min_percent: number
           require_fee_clearance?: boolean
-          tenant_id: string
+          tenant_id?: string
         }
         Update: {
           min_percent?: number
@@ -2396,7 +2396,7 @@ export type Database = {
           require_fee_clearance: boolean
           session_date: string
           status?: string
-          tenant_id: string
+          tenant_id?: string
           term: string
         }
         Update: {
@@ -2610,7 +2610,7 @@ export type Database = {
           seat_index: number
           section_id: string
           student_id: string
-          tenant_id: string
+          tenant_id?: string
           updated_at?: string
         }
         Update: {
@@ -2902,7 +2902,7 @@ export type Database = {
           note?: string | null
           staff_id: string
           status?: string
-          tenant_id: string
+          tenant_id?: string
           updated_at?: string
         }
         Update: {
@@ -2961,7 +2961,7 @@ export type Database = {
           staff_id: string
           start_date: string
           status?: string
-          tenant_id: string
+          tenant_id?: string
           updated_at?: string
         }
         Update: {
@@ -3388,7 +3388,7 @@ export type Database = {
           room?: string | null
           section_id: string
           teacher_id?: string | null
-          tenant_id: string
+          tenant_id?: string
           updated_at?: string
         }
         Update: {
@@ -3472,7 +3472,7 @@ export type Database = {
           label?: string | null
           period_number: number
           start_time: string
-          tenant_id: string
+          tenant_id?: string
           updated_at?: string
         }
         Update: {
@@ -3624,7 +3624,7 @@ export type Database = {
           id?: string
           reason?: string | null
           student_id: string
-          tenant_id: string
+          tenant_id?: string
           to_system: string
           updated_at?: string
         }

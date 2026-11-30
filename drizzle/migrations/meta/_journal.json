@@ -120,6 +120,13 @@
       "when": 1796038828566,
       "tag": "0016_fee_audit_and_verified_promotion_outcomes",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796045306272,
+      "tag": "0017_dynamic_tenant_defaults",
+      "breakpoints": true
     }
   ]
 }
