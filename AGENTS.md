@@ -18,3 +18,4 @@
 - Keep fee arithmetic and eligibility helpers browser-safe and unit-tested; database regression fixtures must roll back so test records never enter the school roster.
 - Signed-in users get branding from their profile tenant (tenant-context), falling back to host resolution only when signed out; keeps white-label correct on the shared domain.
 - Tenant-scoped tables default tenant_id to get_user_tenant(auth.uid()); never hardcode a tenant id as a column default (it breaks RLS inserts for every other school).
+- Landing campus explorer (src/components/landing/campus-explorer.tsx) uses one bundled aerial image with pins at fractional image coordinates and CSS transform pan/zoom; no live image API, so zero per-visitor cost.
