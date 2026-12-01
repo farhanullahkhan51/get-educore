@@ -19,16 +19,17 @@ export type Database = {
           client_id: string | null
           created_at: string
           id: string
-          parts: Json
+          parts: NonNullable<Json>
           role: string
           thread_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string
           id?: string
-          parts?: Json
+          parts?: NonNullable<Json>
           role: string
           thread_id: string
           user_id: string
@@ -37,7 +38,7 @@ export type Database = {
           client_id?: string | null
           created_at?: string
           id?: string
-          parts?: Json
+          parts?: NonNullable<Json>
           role?: string
           thread_id?: string
           user_id?: string
@@ -61,6 +62,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -93,6 +95,7 @@ export type Database = {
           usage_date: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cost_usd?: number
           created_at?: string
@@ -138,6 +141,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enabled?: boolean
@@ -178,6 +182,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assessment_id: string
           campus_id: string
@@ -253,6 +258,7 @@ export type Database = {
           updated_at: string
           weight_percent: number
         }
+        ComputedFields: never
         Insert: {
           academic_year?: string | null
           campus_id: string
@@ -333,6 +339,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campus_id: string
           course_id?: string | null
@@ -411,6 +418,7 @@ export type Database = {
           id: string
           tenant_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -464,6 +472,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_number: string
           account_title: string
@@ -529,6 +538,7 @@ export type Database = {
           txn_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           applied_amount?: number
@@ -612,6 +622,7 @@ export type Database = {
           status: string
           tenant_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -655,6 +666,7 @@ export type Database = {
           theory_max: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -721,6 +733,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           board_name: string
           campus_id: string
@@ -800,6 +813,7 @@ export type Database = {
           total_marks: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entry_id: string
@@ -863,6 +877,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campus_id: string
           candidate_number?: string | null
@@ -928,6 +943,7 @@ export type Database = {
           ums: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entry_id: string
@@ -978,6 +994,7 @@ export type Database = {
           tier: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           components?: string | null
           created_at?: string
@@ -1027,6 +1044,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_system?: Database["public"]["Enums"]["academic_system"]
           address?: string | null
@@ -1083,6 +1101,7 @@ export type Database = {
           type: Database["public"]["Enums"]["certificate_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           campus_id: string
@@ -1162,6 +1181,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_system?: Database["public"]["Enums"]["academic_system"]
           academic_year?: string | null
@@ -1222,6 +1242,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_year?: string | null
           campus_id: string
@@ -1299,6 +1320,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_system?: string | null
           campus_id: string
@@ -1386,6 +1408,7 @@ export type Database = {
           updated_at: string
           voucher_no: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           approved_at?: string | null
@@ -1457,7 +1480,7 @@ export type Database = {
           id: string
           is_new_admission: boolean
           issue_date: string
-          line_items: Json
+          line_items: NonNullable<Json>
           merged_into: string | null
           notes: string | null
           officer_edited_at: string | null
@@ -1470,6 +1493,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campus_id: string
           category?: Database["public"]["Enums"]["fee_category"]
@@ -1484,7 +1508,7 @@ export type Database = {
           id?: string
           is_new_admission?: boolean
           issue_date?: string
-          line_items?: Json
+          line_items?: NonNullable<Json>
           merged_into?: string | null
           notes?: string | null
           officer_edited_at?: string | null
@@ -1511,7 +1535,7 @@ export type Database = {
           id?: string
           is_new_admission?: boolean
           issue_date?: string
-          line_items?: Json
+          line_items?: NonNullable<Json>
           merged_into?: string | null
           notes?: string | null
           officer_edited_at?: string | null
@@ -1582,6 +1606,7 @@ export type Database = {
           notes: string | null
           tenant_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           bank_transaction_id?: string | null
@@ -1655,6 +1680,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_year?: string | null
           active?: boolean
@@ -1722,7 +1748,7 @@ export type Database = {
       }
       grading_scales: {
         Row: {
-          bands: Json
+          bands: NonNullable<Json>
           campus_id: string | null
           created_at: string
           id: string
@@ -1731,8 +1757,9 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          bands: Json
+          bands: NonNullable<Json>
           campus_id?: string | null
           created_at?: string
           id?: string
@@ -1742,7 +1769,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          bands?: Json
+          bands?: NonNullable<Json>
           campus_id?: string | null
           created_at?: string
           id?: string
@@ -1786,6 +1813,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assigned_on?: string
           attachment_url?: string | null
@@ -1865,6 +1893,7 @@ export type Database = {
           updated_at: string
           whatsapp_number: string | null
         }
+        ComputedFields: never
         Insert: {
           academic_system?:
             | Database["public"]["Enums"]["academic_system"]
@@ -1975,6 +2004,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           billing_cycle?: Database["public"]["Enums"]["billing_cycle"]
@@ -2052,6 +2082,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           audience?: string
           campus_id?: string | null
@@ -2106,7 +2137,7 @@ export type Database = {
           campus_limit: number | null
           created_at: string
           description: string | null
-          feature_flags: Json
+          feature_flags: NonNullable<Json>
           id: string
           is_public: boolean
           name: string
@@ -2119,12 +2150,13 @@ export type Database = {
           student_limit: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ai_message_limit?: number | null
           campus_limit?: number | null
           created_at?: string
           description?: string | null
-          feature_flags?: Json
+          feature_flags?: NonNullable<Json>
           id?: string
           is_public?: boolean
           name: string
@@ -2142,7 +2174,7 @@ export type Database = {
           campus_limit?: number | null
           created_at?: string
           description?: string | null
-          feature_flags?: Json
+          feature_flags?: NonNullable<Json>
           id?: string
           is_public?: boolean
           name?: string
@@ -2157,6 +2189,46 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_payment_accounts: {
+        Row: {
+          account_number: string
+          account_title: string
+          channel: string
+          created_at: string
+          iban: string | null
+          id: string
+          is_active: boolean
+          provider_name: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_number: string
+          account_title: string
+          channel: string
+          created_at?: string
+          iban?: string | null
+          id?: string
+          is_active?: boolean
+          provider_name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          account_number?: string
+          account_title?: string
+          channel?: string
+          created_at?: string
+          iban?: string | null
+          id?: string
+          is_active?: boolean
+          provider_name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       portal_claim_attempts: {
         Row: {
           created_at: string
@@ -2164,6 +2236,7 @@ export type Database = {
           success: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2190,6 +2263,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           campus_id?: string | null
@@ -2242,6 +2316,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_system?: Database["public"]["Enums"]["academic_system"]
           campus_id: string
@@ -2296,6 +2371,7 @@ export type Database = {
           tenant_id: string
           to_section: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2350,6 +2426,7 @@ export type Database = {
           require_fee_clearance: boolean
           tenant_id: string
         }
+        ComputedFields: never
         Insert: {
           min_percent: number
           require_fee_clearance?: boolean
@@ -2377,7 +2454,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
-          mappings: Json
+          mappings: NonNullable<Json>
           min_percent: number
           require_fee_clearance: boolean
           session_date: string
@@ -2385,13 +2462,14 @@ export type Database = {
           tenant_id: string
           term: string
         }
+        ComputedFields: never
         Insert: {
           academic_year: string
           campus_id: string
           created_at?: string
           created_by?: string | null
           id?: string
-          mappings: Json
+          mappings: NonNullable<Json>
           min_percent: number
           require_fee_clearance: boolean
           session_date: string
@@ -2405,7 +2483,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
-          mappings?: Json
+          mappings?: NonNullable<Json>
           min_percent?: number
           require_fee_clearance?: boolean
           session_date?: string
@@ -2445,11 +2523,12 @@ export type Database = {
           section_id: string | null
           status: Database["public"]["Enums"]["report_card_status"]
           student_id: string
-          subjects: Json
+          subjects: NonNullable<Json>
           tenant_id: string
           term: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_year: string
           attendance_percent?: number | null
@@ -2464,7 +2543,7 @@ export type Database = {
           section_id?: string | null
           status?: Database["public"]["Enums"]["report_card_status"]
           student_id: string
-          subjects?: Json
+          subjects?: NonNullable<Json>
           tenant_id?: string
           term: string
           updated_at?: string
@@ -2483,7 +2562,7 @@ export type Database = {
           section_id?: string | null
           status?: Database["public"]["Enums"]["report_card_status"]
           student_id?: string
-          subjects?: Json
+          subjects?: NonNullable<Json>
           tenant_id?: string
           term?: string
           updated_at?: string
@@ -2536,6 +2615,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           approved_by?: string | null
           campus_id: string
@@ -2603,6 +2683,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campus_id: string
           created_at?: string
@@ -2668,6 +2749,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_system?: Database["public"]["Enums"]["academic_system"]
           campus_id: string
@@ -2741,6 +2823,7 @@ export type Database = {
           status: string
           tenant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           academic_system?: Database["public"]["Enums"]["academic_system"]
           city?: string | null
@@ -2810,6 +2893,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_system?: Database["public"]["Enums"]["academic_system"]
           address?: string | null
@@ -2891,6 +2975,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campus_id: string
           check_in?: string | null
@@ -2947,6 +3032,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campus_id: string
           created_at?: string
@@ -3005,6 +3091,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           campus_id: string
@@ -3086,6 +3173,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_system?: Database["public"]["Enums"]["academic_system"]
           address?: string | null
@@ -3208,6 +3296,7 @@ export type Database = {
           trial_ends_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           billing_cycle?: Database["public"]["Enums"]["billing_cycle"]
           billing_email?: string | null
@@ -3274,6 +3363,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accent_color?: string | null
           created_at?: string
@@ -3330,6 +3420,7 @@ export type Database = {
           status: Database["public"]["Enums"]["tenant_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_system?: Database["public"]["Enums"]["academic_system"]
           created_at?: string
@@ -3379,6 +3470,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campus_id: string
           course_id?: string | null
@@ -3462,6 +3554,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campus_id: string
           created_at?: string
@@ -3522,6 +3615,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           absent_teacher_id: string
           campus_id: string
@@ -3614,6 +3708,7 @@ export type Database = {
           to_system: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_by?: string | null
           campus_id: string
@@ -3663,16 +3758,17 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          layout: Json
+          layout: NonNullable<Json>
           scope: string
           tenant_id: string
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          layout?: Json
+          layout?: NonNullable<Json>
           scope: string
           tenant_id: string
           updated_at?: string
@@ -3681,7 +3777,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          layout?: Json
+          layout?: NonNullable<Json>
           scope?: string
           tenant_id?: string
           updated_at?: string
@@ -3702,16 +3798,17 @@ export type Database = {
           created_at: string
           id: string
           module: string
-          prefs: Json
+          prefs: NonNullable<Json>
           tenant_id: string
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           module: string
-          prefs?: Json
+          prefs?: NonNullable<Json>
           tenant_id: string
           updated_at?: string
           user_id?: string | null
@@ -3720,7 +3817,7 @@ export type Database = {
           created_at?: string
           id?: string
           module?: string
-          prefs?: Json
+          prefs?: NonNullable<Json>
           tenant_id?: string
           updated_at?: string
           user_id?: string | null
@@ -3744,6 +3841,7 @@ export type Database = {
           tenant_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           campus_id?: string | null
           created_at?: string
@@ -3906,7 +4004,7 @@ export type Database = {
         Returns: undefined
       }
       my_billing_state: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           billing_cycle: Database["public"]["Enums"]["billing_cycle"]
           current_period_end: string
@@ -3920,7 +4018,7 @@ export type Database = {
         }[]
       }
       my_plan_usage: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           campuses_cap: number
           campuses_used: number

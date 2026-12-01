@@ -21,6 +21,17 @@ import { toast } from "sonner";
 import { Building2, CreditCard, Landmark } from "lucide-react";
 import { useBilling, currency as fmt } from "@/lib/billing";
 import { requestBankTransferInvoice, submitPaymentProof } from "@/lib/billing.functions";
+import { paymentReferenceError } from "@/lib/payment-reference";
+import { Copy } from "lucide-react";
+
+type PayAccount = {
+  id: string;
+  channel: string;
+  provider_name: string;
+  account_title: string;
+  account_number: string;
+  iban: string | null;
+};
 
 export const Route = createFileRoute("/_authenticated/billing")({
   head: () => ({
@@ -69,6 +80,21 @@ function BillingPage() {
   const [curr, setCurr] = useState<"PKR" | "USD">("PKR");
   const [proofOpen, setProofOpen] = useState<Invoice | null>(null);
   const [busy, setBusy] = useState(false);
+  const [paidFrom, setPaidFrom] = useState("");
+  const [refError, setRefError] = useState<string | null>(null);
+
+  const { data: payAccounts } = useQuery({
+    queryKey: ["billing.platformAccounts"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("platform_payment_accounts")
+        .select("id, channel, provider_name, account_title, account_number, iban")
+        .eq("is_active", true)
+        .order("sort_order");
+      if (error) throw error;
+      return data as PayAccount[];
+    },
+  });
 
   const { data: plans } = useQuery({
     queryKey: ["billing.plans"],
@@ -117,14 +143,26 @@ function BillingPage() {
     e.preventDefault();
     if (!proofOpen) return;
     const fd = new FormData(e.currentTarget);
+    const reference = String(fd.get("reference") ?? "").trim();
+    const file = fd.get("receipt");
+    const err = paymentReferenceError(reference);
+    setRefError(err);
+    if (err) return;
+    if (!paidFrom) return toast.error("Select the account you paid to.");
+    if (!(file instanceof File) || file.size === 0) return toast.error("Attach your payment receipt.");
+    if (file.size > 5 * 1024 * 1024) return toast.error("Receipt must be 5 MB or smaller.");
+    if (!/^image\/|application\/pdf/.test(file.type)) return toast.error("Receipt must be an image or PDF.");
     setBusy(true);
     try {
+      const { data: auth } = await supabase.auth.getUser();
+      const { data: tenantId } = await supabase.rpc("get_user_tenant", { _user_id: auth.user?.id ?? "" });
+      if (!tenantId) throw new Error("No institution is linked to your account");
+      const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const path = `${tenantId}/${proofOpen.id}-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("payment-proofs").upload(path, file, { contentType: file.type });
+      if (upErr) throw new Error("Receipt upload failed. Please try again.");
       await sendProof({
-        data: {
-          invoice_id: proofOpen.id,
-          reference: String(fd.get("reference")),
-          proof_url: String(fd.get("proof_url") || ""),
-        },
+        data: { invoice_id: proofOpen.id, reference, paid_from: paidFrom, proof_path: path },
       });
       toast.success("Payment details submitted — we will confirm shortly.");
       setProofOpen(null);
@@ -280,19 +318,52 @@ function BillingPage() {
           </DialogHeader>
           <form onSubmit={handleProof} className="space-y-4">
             <div className="rounded-sm border bg-muted/40 p-3 text-xs">
-              Transfer {proofOpen ? fmt(Number(proofOpen.amount), proofOpen.currency) : ""} to the
-              account on your invoice, then enter the transaction reference below. Your plan
+              Transfer {proofOpen ? fmt(Number(proofOpen.amount), proofOpen.currency) : ""} to one of
+              the accounts below, then enter the transaction ID and attach the receipt. Your plan
               activates as soon as we confirm receipt.
             </div>
+            {payAccounts && payAccounts.length > 0 ? (
+              <div className="space-y-2">
+                {payAccounts.map((a) => (
+                  <div key={a.id} className="rounded-sm border p-3 text-xs">
+                    <div className="font-semibold">{a.provider_name} <span className="font-normal capitalize text-muted-foreground">· {a.channel}</span></div>
+                    <div>{a.account_title}</div>
+                    {[a.account_number, a.iban].filter(Boolean).map((v) => (
+                      <div key={v} className="flex items-center justify-between gap-2 font-mono">
+                        <span className="min-w-0 truncate">{v}</span>
+                        <Button type="button" size="sm" variant="ghost" aria-label={`Copy ${v}`}
+                          onClick={() => { navigator.clipboard.writeText(v!); toast.success("Copied"); }}>
+                          <Copy className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-destructive">Payment accounts haven't been published yet. Please contact EduCore before paying.</p>
+            )}
             <div className="space-y-2">
-              <Label htmlFor="reference">Transaction reference</Label>
-              <Input id="reference" name="reference" required minLength={3} />
+              <Label>Account you paid to</Label>
+              <Select value={paidFrom} onValueChange={setPaidFrom}>
+                <SelectTrigger aria-label="Account you paid to"><SelectValue placeholder="Select account" /></SelectTrigger>
+                <SelectContent>
+                  {(payAccounts ?? []).map((a) => (
+                    <SelectItem key={a.id} value={`${a.provider_name} ${a.account_number}`}>{a.provider_name} — {a.account_number}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="proof_url">Receipt link (optional)</Label>
-              <Input id="proof_url" name="proof_url" type="url" placeholder="https://…" />
+              <Label htmlFor="reference">Transaction ID / reference</Label>
+              <Input id="reference" name="reference" required placeholder="e.g. FT24335XK9QW" onChange={() => setRefError(null)} />
+              {refError && <p className="text-xs text-destructive">{refError}</p>}
             </div>
-            <Button type="submit" className="w-full" disabled={busy}>
+            <div className="space-y-2">
+              <Label htmlFor="receipt">Payment receipt (image or PDF)</Label>
+              <Input id="receipt" name="receipt" type="file" accept="image/*,application/pdf" required />
+            </div>
+            <Button type="submit" className="w-full" disabled={busy || !payAccounts?.length}>
               Submit payment details
             </Button>
           </form>

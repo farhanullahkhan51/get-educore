@@ -19,6 +19,7 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { useTenant, type TenantBranding } from "@/lib/tenant-context";
 import { AiUsageTab } from "@/components/platform/ai-usage-tab";
 import { BillingTab } from "@/components/platform/billing-tab";
+import { PayoutAccountsTab } from "@/components/platform/payout-accounts-tab";
 import { FEATURES } from "@/lib/entitlements";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useServerFn } from "@tanstack/react-start";
@@ -79,12 +80,14 @@ function PlatformPage() {
           <TabsTrigger value="plans">Plan Tiers</TabsTrigger>
           <TabsTrigger value="subs">Subscriptions</TabsTrigger>
           <TabsTrigger value="billing">Billing</TabsTrigger>
+          <TabsTrigger value="payout">Receiving Accounts</TabsTrigger>
           <TabsTrigger value="ai">AI Usage</TabsTrigger>
         </TabsList>
         <TabsContent value="tenants" className="mt-4"><TenantsTab /></TabsContent>
         <TabsContent value="plans" className="mt-4"><PlansTab /></TabsContent>
         <TabsContent value="subs" className="mt-4"><SubsTab /></TabsContent>
         <TabsContent value="billing" className="mt-4"><BillingTab /></TabsContent>
+        <TabsContent value="payout" className="mt-4"><PayoutAccountsTab /></TabsContent>
         <TabsContent value="ai" className="mt-4"><AiUsageTab /></TabsContent>
 
       </Tabs>

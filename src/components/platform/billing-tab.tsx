@@ -122,9 +122,19 @@ export function BillingTab() {
                   <TableCell className="text-xs">
                     {inv.reference ?? <span className="text-muted-foreground">—</span>}
                     {inv.proof_url && (
-                      <a href={inv.proof_url} target="_blank" rel="noreferrer" className="ml-2 underline">
+                      <button
+                        type="button"
+                        className="ml-2 underline"
+                        onClick={async () => {
+                          const path = inv.proof_url!;
+                          if (/^https?:\/\//.test(path)) return void window.open(path, "_blank", "noopener");
+                          const { data, error } = await supabase.storage.from("payment-proofs").createSignedUrl(path, 300);
+                          if (error || !data) return void toast.error("Could not open the receipt");
+                          window.open(data.signedUrl, "_blank", "noopener");
+                        }}
+                      >
                         receipt
-                      </a>
+                      </button>
                     )}
                   </TableCell>
                   <TableCell>

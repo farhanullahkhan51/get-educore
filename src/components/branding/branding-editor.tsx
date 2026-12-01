@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BRAND_DEFAULTS, getReadableTextColor } from "@/lib/color-contrast";
 import { GOOGLE_FONTS, loadGoogleFont } from "@/lib/google-fonts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -311,9 +312,9 @@ function InterfacePreview({
   accent: string;
   font: string;
 }) {
-  const nav = primary || "#0f172a";
-  const acc = accent || "#c9a24a";
-  const sec = secondary || "#475569";
+  const nav = primary || BRAND_DEFAULTS.primary;
+  const acc = accent || BRAND_DEFAULTS.accent;
+  const sec = secondary || BRAND_DEFAULTS.secondary;
   const family = font ? `"${font}", ui-sans-serif, system-ui, sans-serif` : undefined;
 
   return (
@@ -321,7 +322,7 @@ function InterfacePreview({
       <div className="mb-3 text-xs font-medium opacity-70">Interface preview</div>
       <div className="overflow-hidden rounded-md border" style={{ fontFamily: family }}>
         <div className="flex">
-          <div className="hidden w-32 shrink-0 p-3 text-[11px] sm:block" style={{ backgroundColor: nav, color: "#fff" }}>
+          <div className="hidden w-32 shrink-0 p-3 text-[11px] sm:block" style={{ backgroundColor: nav, color: getReadableTextColor(nav) }}>
             <div className="mb-3 flex items-center gap-2">
               {logoUrl
                 ? <img src={logoUrl} alt="" className="h-5 w-5 rounded-sm object-contain" />
@@ -329,7 +330,7 @@ function InterfacePreview({
               <span className="truncate font-semibold">{name}</span>
             </div>
             {["Dashboard", "Students", "Fees"].map((l, i) => (
-              <div key={l} className="rounded-sm px-2 py-1" style={i === 0 ? { backgroundColor: sec } : undefined}>{l}</div>
+              <div key={l} className="rounded-sm px-2 py-1" style={i === 0 ? { backgroundColor: sec, color: getReadableTextColor(sec) } : undefined}>{l}</div>
             ))}
           </div>
           <div className="flex-1 bg-background p-4">
@@ -338,13 +339,13 @@ function InterfacePreview({
               The quick brown fox jumps over the lazy dog — 0123456789
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="rounded-md px-3 py-1.5 text-xs font-medium text-white" style={{ backgroundColor: nav }}>
+              <span className="rounded-md px-3 py-1.5 text-xs font-medium" style={{ backgroundColor: nav, color: getReadableTextColor(nav) }}>
                 Primary action
               </span>
-              <span className="rounded-md px-3 py-1.5 text-xs font-medium text-white" style={{ backgroundColor: sec }}>
+              <span className="rounded-md px-3 py-1.5 text-xs font-medium" style={{ backgroundColor: sec, color: getReadableTextColor(sec) }}>
                 Secondary
               </span>
-              <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: acc, color: "#1a1a1a" }}>
+              <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: acc, color: getReadableTextColor(acc) }}>
                 Accent badge
               </span>
             </div>
@@ -355,7 +356,10 @@ function InterfacePreview({
   );
 }
 
-function ColorPreview({ primary, secondary, accent }: { primary: string; secondary: string; accent: string }) {
+function ColorPreview({ primary: p0, secondary: s0, accent: a0 }: { primary: string; secondary: string; accent: string }) {
+  const primary = p0 || BRAND_DEFAULTS.primary;
+  const secondary = s0 || BRAND_DEFAULTS.secondary;
+  const accent = a0 || BRAND_DEFAULTS.accent;
 
   const swatches = [
     { label: "Primary", color: primary },
@@ -370,7 +374,7 @@ function ColorPreview({ primary, secondary, accent }: { primary: string; seconda
           <div key={s.label} className="flex items-center gap-2">
             <div
               className="h-10 w-10 rounded-md border"
-              style={{ backgroundColor: s.color || "transparent" }}
+              style={{ backgroundColor: s.color }}
             />
             <div className="text-xs">
               <div className="font-medium">{s.label}</div>
@@ -382,21 +386,21 @@ function ColorPreview({ primary, secondary, accent }: { primary: string; seconda
       <div className="mt-4 flex flex-wrap gap-2">
         <button
           type="button"
-          className="rounded-md px-3 py-1.5 text-xs font-medium text-white"
-          style={{ backgroundColor: primary || "#334155" }}
+          className="rounded-md px-3 py-1.5 text-xs font-medium"
+          style={{ backgroundColor: primary, color: getReadableTextColor(primary) }}
         >
           Primary button
         </button>
         <button
           type="button"
           className="rounded-md px-3 py-1.5 text-xs font-medium"
-          style={{ backgroundColor: secondary || "#e2e8f0", color: "#0f172a" }}
+          style={{ backgroundColor: secondary, color: getReadableTextColor(secondary) }}
         >
           Secondary button
         </button>
         <span
           className="rounded-md px-3 py-1.5 text-xs font-medium"
-          style={{ backgroundColor: accent || "#fef3c7", color: "#7c2d12" }}
+          style={{ backgroundColor: accent, color: getReadableTextColor(accent) }}
         >
           Accent badge
         </span>

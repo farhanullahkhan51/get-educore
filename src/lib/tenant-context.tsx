@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { getReadableTextColor } from "@/lib/color-contrast";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { loadGoogleFont } from "@/lib/google-fonts";
@@ -185,7 +186,11 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       root.style.setProperty("--ring", primary);
       root.style.setProperty("--sidebar", primary);
       root.style.setProperty("--sidebar-primary-foreground", primary);
+      root.style.setProperty("--primary-foreground", getReadableTextColor(primary));
+      root.style.setProperty("--sidebar-foreground", getReadableTextColor(primary));
     } else {
+      root.style.removeProperty("--primary-foreground");
+      root.style.removeProperty("--sidebar-foreground");
       root.style.removeProperty("--primary");
       root.style.removeProperty("--ring");
       root.style.removeProperty("--sidebar");
@@ -194,13 +199,19 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     if (secondary) {
       root.style.setProperty("--secondary", secondary);
       root.style.setProperty("--sidebar-accent", secondary);
+      root.style.setProperty("--secondary-foreground", getReadableTextColor(secondary));
+      root.style.setProperty("--sidebar-accent-foreground", getReadableTextColor(secondary));
     } else {
+      root.style.removeProperty("--secondary-foreground");
+      root.style.removeProperty("--sidebar-accent-foreground");
       root.style.removeProperty("--secondary");
       root.style.removeProperty("--sidebar-accent");
     }
     if (accent) {
       root.style.setProperty("--accent", accent);
+      root.style.setProperty("--accent-foreground", getReadableTextColor(accent));
     } else {
+      root.style.removeProperty("--accent-foreground");
       root.style.removeProperty("--accent");
     }
     if (tenant.font) {

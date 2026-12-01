@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { paymentReferenceError } from "@/lib/payment-reference";
+
+const PLATFORM_OWNER_EMAIL = "farhanullahkhan1151@gmail.com";
 
 const requestSchema = z.object({
   plan_tier_id: z.string().uuid(),
@@ -82,8 +85,12 @@ export const requestBankTransferInvoice = createServerFn({ method: "POST" })
 
 const proofSchema = z.object({
   invoice_id: z.string().uuid(),
-  reference: z.string().trim().min(3).max(120),
-  proof_url: z.string().trim().url().max(500).optional().or(z.literal("")),
+  reference: z.string().trim().superRefine((v, ctx) => {
+    const err = paymentReferenceError(v);
+    if (err) ctx.addIssue({ code: "custom", message: err });
+  }),
+  paid_from: z.string().trim().min(2, "Select the account you paid to").max(120),
+  proof_path: z.string().trim().min(5, "Attach your receipt").max(300),
 });
 
 /** Tenant admin attaches a transfer reference / proof to a pending invoice. */
@@ -91,15 +98,48 @@ export const submitPaymentProof = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => proofSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
+    const { supabase, userId } = context;
+    const { data: tenantId } = await supabase.rpc("get_user_tenant", { _user_id: userId });
+    if (!tenantId || !data.proof_path.startsWith(`${tenantId}/`)) throw new Error("Receipt upload is invalid");
+
+    const { data: invoice, error } = await supabase
       .from("invoices")
       .update({
-        reference: data.reference,
-        proof_url: data.proof_url || null,
+        reference: `${data.reference} · paid to ${data.paid_from}`,
+        proof_url: data.proof_path,
         status: "pending",
       })
-      .eq("id", data.invoice_id);
+      .eq("id", data.invoice_id)
+      .eq("status", "pending")
+      .select("invoice_no, amount, currency, tenant_id")
+      .maybeSingle();
     if (error) throw new Error(error.message);
+    if (!invoice) throw new Error("This invoice is not awaiting payment");
+
+    // Alert the platform owner; a missing email provider must not block the school.
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: tenant } = await supabaseAdmin.from("tenants").select("name").eq("id", invoice.tenant_id).single();
+      const { data: signed } = await supabaseAdmin.storage.from("payment-proofs").createSignedUrl(data.proof_path, 60 * 60 * 24 * 7);
+      const { sendEmail, brandedHtml, escapeEmailText } = await import("@/lib/email.server");
+      const school = tenant?.name ?? "A school";
+      await sendEmail({
+        to: PLATFORM_OWNER_EMAIL,
+        subject: `Payment proof submitted — ${school} (${invoice.invoice_no})`,
+        fromName: "EduCore Billing",
+        html: brandedHtml({
+          institution: "EduCore",
+          heading: "A school has submitted payment proof",
+          body: `<p><strong>${escapeEmailText(school)}</strong> submitted payment for invoice <strong>${escapeEmailText(invoice.invoice_no)}</strong>.</p>
+                 <p>Amount: ${escapeEmailText(invoice.currency)} ${escapeEmailText(Number(invoice.amount).toLocaleString())}<br/>
+                 Reference: ${escapeEmailText(data.reference)}<br/>Paid to: ${escapeEmailText(data.paid_from)}</p>
+                 ${signed?.signedUrl ? `<p><a href="${escapeEmailText(signed.signedUrl)}">View receipt</a></p>` : ""}
+                 <p>Review and mark it paid in Platform Admin → Billing.</p>`,
+        }),
+      });
+    } catch (e) {
+      console.error("payment proof alert failed", e);
+    }
     return { ok: true };
   });
 
