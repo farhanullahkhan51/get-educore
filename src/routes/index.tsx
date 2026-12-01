@@ -6,7 +6,6 @@ import { GraduationCap, Armchair, CalendarClock, Landmark, Languages, Check, Arr
 import { useTenant } from "@/lib/tenant-context";
 import { getPublicSite } from "@/lib/public-site.functions";
 import { SchoolHome } from "@/components/public/school-home";
-import { CampusExplorer } from "@/components/landing/campus-explorer";
 
 export const Route = createFileRoute("/")({
   beforeLoad: async () => {
@@ -238,16 +237,14 @@ function PlatformLanding() {
       </header>
 
       <main>
-        <CampusExplorer />
-
         <section className="relative overflow-hidden">
           <div className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-gold/15 blur-3xl" />
           <div className="relative mx-auto max-w-5xl px-6 pb-24 pt-24 text-center md:pt-32">
             <Reveal>
               <p className="text-xs uppercase tracking-[0.3em] text-gold">School & College Management ERP</p>
-              <h2 className="mx-auto mt-6 max-w-4xl font-serif text-5xl font-semibold leading-[1.02] tracking-tight md:text-7xl">
+              <h1 className="mx-auto mt-6 max-w-4xl font-serif text-5xl font-semibold leading-[1.02] tracking-tight md:text-7xl">
                 The operating system for <em className="text-gold">distinguished</em> institutions.
-              </h2>
+              </h1>
               <p className="mx-auto mt-8 max-w-2xl text-lg text-muted-foreground">
                 {brandName} brings admissions, fees, timetables, seating, results and parent communication into one quiet, reliable system — for BISE Board and Cambridge alike.
               </p>
