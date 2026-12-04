@@ -1,4 +1,3 @@
-import { DocumentScanButton } from "@/components/scan/document-scanner";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useCurrentUser, roleLabel, type AppRole } from "@/hooks/use-current-user";
@@ -296,7 +295,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         {userBlock}
       </aside>
 
-      <main className={`flex-1 overflow-x-hidden ${preview ? "pt-7" : ""}`}>
+      <main
+        className={`flex-1 overflow-x-hidden ${preview ? "pt-7" : ""}`}
+        style={tenant?.background_url ? {
+          backgroundImage: `linear-gradient(color-mix(in oklab, var(--background) 88%, transparent), color-mix(in oklab, var(--background) 88%, transparent)), url("${tenant.background_url}")`,
+          backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed",
+        } : undefined}
+      >
         {/* One shared top bar keeps the search shortcut listener unique. */}
         <div className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b bg-background px-4 py-3 md:justify-end md:px-6 md:py-2">
           <div className="flex items-center gap-2 min-w-0 md:hidden">
@@ -314,7 +319,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-1">
             <CommandPalette items={paletteItems} />
             {ent.can("edit_mode") && <EditModeButton />}
-            <DocumentScanButton />
             {ent.can("ai_assistant") && <AssistantMenu />}
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>

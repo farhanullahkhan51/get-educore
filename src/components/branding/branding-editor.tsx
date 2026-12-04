@@ -25,6 +25,7 @@ export type TenantSettings = {
   font: string | null;
   letterhead_url: string | null;
   signature_url: string | null;
+  background_url?: string | null;
   email_sender_name: string | null;
   default_currency: string;
   default_timezone: string;
@@ -69,6 +70,7 @@ export function SettingsForm({
   const [faviconUrl, setFaviconUrl] = useState(settings?.favicon_url ?? "");
   const [letterheadUrl, setLetterheadUrl] = useState(settings?.letterhead_url ?? "");
   const [signatureUrl, setSignatureUrl] = useState(settings?.signature_url ?? "");
+  const [backgroundUrl, setBackgroundUrl] = useState(settings?.background_url ?? "");
   const [primary, setPrimary] = useState(settings?.primary_color ?? "");
   const [secondary, setSecondary] = useState(settings?.secondary_color ?? "");
   const [accent, setAccent] = useState(settings?.accent_color ?? "");
@@ -93,6 +95,7 @@ export function SettingsForm({
       font: font || null,
       letterhead_url: letterheadUrl || null,
       signature_url: signatureUrl || null,
+      background_url: backgroundUrl || null,
       email_sender_name: senderName || null,
       default_currency: currency || "USD",
       default_timezone: timezone || "UTC",
@@ -121,6 +124,7 @@ export function SettingsForm({
               <ImageField label="Favicon" value={faviconUrl} onChange={setFaviconUrl} tenantId={tenant.id} kind="favicon" />
               <ImageField label="Letterhead" value={letterheadUrl} onChange={setLetterheadUrl} tenantId={tenant.id} kind="letterhead" />
               <ImageField label="Signature" value={signatureUrl} onChange={setSignatureUrl} tenantId={tenant.id} kind="signature" />
+              <ImageField label="Background image (campus photo or any picture)" value={backgroundUrl} onChange={setBackgroundUrl} tenantId={tenant.id} kind="background" />
             </div>
           </section>
 

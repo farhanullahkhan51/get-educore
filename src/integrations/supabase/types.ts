@@ -3349,6 +3349,7 @@ export type Database = {
       tenant_settings: {
         Row: {
           accent_color: string | null
+          background_url: string | null
           created_at: string
           default_currency: string
           default_timezone: string
@@ -3366,6 +3367,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           accent_color?: string | null
+          background_url?: string | null
           created_at?: string
           default_currency?: string
           default_timezone?: string
@@ -3382,6 +3384,7 @@ export type Database = {
         }
         Update: {
           accent_color?: string | null
+          background_url?: string | null
           created_at?: string
           default_currency?: string
           default_timezone?: string

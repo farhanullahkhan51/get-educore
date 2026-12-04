@@ -50,7 +50,7 @@ async function toDataUrl(file: File): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.92);
 }
 
-export function DocumentScanButton() {
+export function DocumentScanButton({ label }: { label?: string } = {}) {
   const { data: me } = useCurrentUser();
   const qc = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -196,8 +196,9 @@ export function DocumentScanButton() {
   return (
     <>
       <input ref={inputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
-      <Button variant="ghost" size="icon" aria-label="Scan a document" title="Scan a document" disabled={busy} onClick={() => inputRef.current?.click()}>
+      <Button variant={label ? "default" : "ghost"} size={label ? "default" : "icon"} aria-label="Scan a document" title="Scan a document" disabled={busy} onClick={() => inputRef.current?.click()} className={label ? "gap-2" : undefined}>
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ScanLine className="h-5 w-5" />}
+        {label}
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>

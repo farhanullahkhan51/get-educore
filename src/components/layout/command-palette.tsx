@@ -57,8 +57,8 @@ export function CommandPalette({ items }: { items: PaletteItem[] }) {
   const go = (to: string) => { setOpen(false); navigate({ to: to as LinkProps["to"] }); };
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)} aria-label="Search system" className="press gap-2 text-muted-foreground">
-        <Search className="h-4 w-4" /><span className="hidden md:inline">Search system</span><kbd className="hidden rounded border px-1.5 font-mono text-[10px] md:inline">/</kbd>
+      <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label="Search system" title="Search system (/)">
+        <Search className="h-5 w-5" />
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl overflow-hidden p-0">

@@ -31,6 +31,7 @@ import { parseCsvObjects, toCsv, downloadCsv } from "@/lib/csv";
 import { generateCode } from "@/lib/generate-code";
 import { parseStudentRow, SCHOOL_STUDENT_HEADERS } from "@/lib/student-import";
 import { cn } from "@/lib/utils";
+import { DocumentScanButton } from "@/components/scan/document-scanner";
 import { StudentImportWizard } from "@/components/import/student-import-wizard";
 
 export const Route = createFileRoute("/_authenticated/import-export")({
@@ -116,6 +117,7 @@ function ImportExportPage() {
           <TabsTrigger value="staff">Import Staff</TabsTrigger>
           <TabsTrigger value="marks">Import Marks</TabsTrigger>
           <TabsTrigger value="export">Export</TabsTrigger>
+          <TabsTrigger value="scan">Scan Document</TabsTrigger>
         </TabsList>
 
         <TabsContent value="students">
@@ -147,6 +149,14 @@ function ImportExportPage() {
         </TabsContent>
         <TabsContent value="export">
           <ExportPanel campusId={activeCampus} campusName={(campuses ?? []).find((c) => c.id === activeCampus)?.name ?? "campus"} />
+        </TabsContent>
+        <TabsContent value="scan">
+          <Card>
+            <CardContent className="space-y-3 p-6">
+              <p className="text-sm text-muted-foreground">Take a photo or upload a scanned admission form, staff document or fee voucher. You can check every field against the image before anything is saved.</p>
+              <DocumentScanButton label="Scan or upload a document" />
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>

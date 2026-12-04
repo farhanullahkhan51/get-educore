@@ -19,6 +19,7 @@ export type TenantBranding = {
   font: string | null;
   letterhead_url: string | null;
   signature_url: string | null;
+  background_url?: string | null;
   email_sender_name: string | null;
   default_currency: string;
   default_timezone: string;
@@ -140,6 +141,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
         primary_color: s?.primary_color ?? null, secondary_color: s?.secondary_color ?? null,
         accent_color: s?.accent_color ?? null, font: s?.font ?? null,
         letterhead_url: s?.letterhead_url ?? null, signature_url: s?.signature_url ?? null,
+        background_url: s?.background_url ?? null,
         email_sender_name: s?.email_sender_name ?? null,
         default_currency: s?.default_currency ?? "USD", default_timezone: s?.default_timezone ?? "UTC",
         academic_system: t.academic_system ?? "both",
