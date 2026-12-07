@@ -20,13 +20,17 @@ function safeNext(value: unknown): string | undefined {
 }
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { next?: string } => ({ next: safeNext(s.next) }),
+  validateSearch: (s: Record<string, unknown>): { next?: string; mode?: "register"; office?: string } => ({
+    next: safeNext(s.next),
+    mode: s.mode === "register" ? "register" : undefined,
+    office: typeof s.office === "string" && /^[a-z-]{1,40}$/.test(s.office) ? s.office : undefined,
+  }),
   component: AuthPage,
 });
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { next } = Route.useSearch();
+  const { next, mode, office } = Route.useSearch();
   const { tenant } = useTenant();
   const brandName = tenant?.name ?? "EduCore";
   const [loading, setLoading] = useState(false);
@@ -141,10 +145,14 @@ function AuthPage() {
         <Card className="w-full max-w-md border-border shadow-none">
           <CardHeader>
             <CardTitle className="font-serif text-2xl">Institution portal</CardTitle>
-            <CardDescription>Sign in or register to access your dashboard.</CardDescription>
+            <CardDescription>
+              {office === "classroom"
+                ? "Register with the student code and guardian phone number supplied by your school."
+                : "Sign in or register to access your dashboard."}
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="signin">
+            <Tabs defaultValue={mode === "register" ? "signup" : "signin"}>
               <TabsList className="grid grid-cols-2 w-full">
                 <TabsTrigger value="signin">Sign in</TabsTrigger>
                 <TabsTrigger value="signup">Register</TabsTrigger>

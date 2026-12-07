@@ -1,11 +1,13 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { ClientOnly, createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { GraduationCap, Armchair, CalendarClock, Landmark, Languages, Check, ArrowRight, Globe } from "lucide-react";
+import { GraduationCap, Armchair, CalendarClock, Landmark, Languages, Check, Globe } from "lucide-react";
 import { useTenant } from "@/lib/tenant-context";
 import { getPublicSite } from "@/lib/public-site.functions";
 import { SchoolHome } from "@/components/public/school-home";
+
+const CampusExperience = lazy(() => import("@/components/landing/campus-experience"));
 
 export const Route = createFileRoute("/")({
   beforeLoad: async () => {
@@ -219,7 +221,7 @@ function PlatformLanding() {
   const brandName = tenant?.name ?? "EduCore";
   return (
     <div className="min-h-screen bg-ivory text-foreground">
-      <header className="sticky top-0 z-40 border-b border-gold/30 bg-ivory/80 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-gold/20 bg-oxford/95 text-oxford-foreground backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2">
             {tenant?.logo_url ? (
@@ -230,36 +232,28 @@ function PlatformLanding() {
             <span className="font-serif text-lg font-semibold tracking-tight">{brandName}</span>
           </div>
           <div className="flex items-center gap-2">
-            <Link to="/inquire" className="hidden sm:block"><Button variant="ghost" size="sm">Apply / Inquire</Button></Link>
-            <Link to="/auth"><Button size="sm" className="bg-oxford text-oxford-foreground hover:bg-oxford/90">Sign in</Button></Link>
+            <Link to="/inquire" className="hidden sm:block"><Button variant="ghost" size="sm" className="text-oxford-foreground hover:bg-gold/10 hover:text-gold">Apply / Inquire</Button></Link>
+            <Link to="/auth"><Button size="sm" variant="outline" className="border-gold/50 bg-transparent text-gold hover:bg-gold hover:text-gold-foreground">Direct sign in</Button></Link>
           </div>
         </div>
       </header>
 
       <main>
-        <section className="relative overflow-hidden">
-          <div className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-gold/15 blur-3xl" />
-          <div className="relative mx-auto max-w-5xl px-6 pb-24 pt-24 text-center md:pt-32">
-            <Reveal>
-              <p className="text-xs uppercase tracking-[0.3em] text-gold">School & College Management ERP</p>
-              <h1 className="mx-auto mt-6 max-w-4xl font-serif text-5xl font-semibold leading-[1.02] tracking-tight md:text-7xl">
-                The operating system for <em className="text-gold">distinguished</em> institutions.
-              </h1>
-              <p className="mx-auto mt-8 max-w-2xl text-lg text-muted-foreground">
-                {brandName} brings admissions, fees, timetables, seating, results and parent communication into one quiet, reliable system — for BISE Board and Cambridge alike.
-              </p>
-              <div className="mt-10 flex flex-wrap justify-center gap-3">
-                <Link to="/auth"><Button size="lg" className="bg-oxford text-oxford-foreground hover:bg-oxford/90">Start your 20-day trial <ArrowRight className="ml-1 h-4 w-4" /></Button></Link>
-                <Link to="/inquire"><Button size="lg" variant="outline" className="border-gold/60">Register an inquiry</Button></Link>
+        <ClientOnly
+          fallback={
+            <section className="grid h-[calc(100svh-65px)] min-h-[720px] place-items-center bg-oxford text-oxford-foreground">
+              <div className="text-center">
+                <GraduationCap className="mx-auto h-10 w-10 text-gold" />
+                <p className="mt-5 font-serif text-4xl">Step inside your institution.</p>
+                <p className="mt-3 text-sm text-oxford-foreground/60">Preparing your interactive campus…</p>
               </div>
-              <div className="mt-10 flex flex-wrap justify-center gap-6 text-xs text-muted-foreground">
-                {["BISE & Cambridge", "Multi-campus", "Urdu + English", "Bank-reconciled fees"].map((c) => (
-                  <span key={c} className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-gold" />{c}</span>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </section>
+            </section>
+          }
+        >
+          <Suspense fallback={<div className="h-[calc(100svh-65px)] min-h-[720px] bg-oxford" />}>
+            <CampusExperience brandName={brandName} />
+          </Suspense>
+        </ClientOnly>
 
         <div className="mx-auto max-w-6xl px-6"><div className="h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" /></div>
 
