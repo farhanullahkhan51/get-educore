@@ -14,3 +14,5 @@
 - [x] Admissions grade picker and available-seat sections
 - [x] Database-enforced one-time officer fee edits
 - [x] New admission identification and fee breakdowns
+
+- [x] Google-only assistant, scanning, and voice with no paid fallback; provider isolation and quota errors tested.

@@ -20,3 +20,5 @@
 - Tenant-scoped tables default tenant_id to get_user_tenant(auth.uid()); never hardcode a tenant id as a column default (it breaks RLS inserts for every other school).
 - Brand-coloured surfaces pick text colour via getReadableTextColor (src/lib/color-contrast.ts) and share BRAND_DEFAULTS; keeps tenant colours legible in previews and the live app.
 - Subscription payment proofs require a validated reference (src/lib/payment-reference.ts) plus a receipt in the private payment-proofs bucket under the tenant's folder; the server re-checks both, so junk proofs never reach the owner.
+
+- Assistant, scanning, and transcription use only GEMINI_API_KEY through the native Google SDK with the fixed Google Gemini model; never add paid-provider fallback or model overrides, because the owner prohibits AI charges. Google project billing must remain disabled externally.

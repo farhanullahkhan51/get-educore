@@ -4,8 +4,7 @@ import {
   CAP_REACHED_MESSAGE,
   checkTenantCap,
   createAssistantProvider,
-  createFallbackProvider,
-  markProviderDown,
+  aiProviderError,
   recordUsage,
   resolveTenantId,
   selectChatProvider,
@@ -98,70 +97,59 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         const modelId = selected.model;
-        const provider = selected.isFallback
-          ? createFallbackProvider(selected.apiKey)
-          : createAssistantProvider(selected.apiKey);
-        const model = selected.isFallback ? provider.chat(modelId) : provider.responses(modelId);
+        const model = createAssistantProvider(selected.apiKey)(modelId);
         const assistantContext = await loadAssistantContext(supabase, userId);
 
-        const result = streamText({
-          model,
-          system: SYSTEM_PROMPT,
-          messages: await convertToModelMessages(uiMessages),
-          tools: buildAssistantTools(assistantContext),
-          stopWhen: stepCountIs(50),
-          ...(selected.isFallback
-            ? {}
-            : {
-                providerOptions: {
-                  openai: {
-                    reasoningEffort: "low",
-                    reasoningSummary: "auto",
-                    store: false,
-                    include: ["reasoning.encrypted_content"],
-                  },
-                },
-              }),
-          onFinish: async ({ totalUsage }) => {
-            await recordUsage({
-              tenantId,
-              userId,
-              feature: "chat",
-              model: modelId,
-              inputTokens: totalUsage?.inputTokens ?? 0,
-              outputTokens: totalUsage?.outputTokens ?? 0,
-            });
-          },
-        });
+        try {
+          const result = streamText({
+            model,
+            system: SYSTEM_PROMPT,
+            messages: await convertToModelMessages(uiMessages),
+            tools: buildAssistantTools(assistantContext),
+            stopWhen: stepCountIs(50),
+            maxRetries: 0,
+            onFinish: async ({ totalUsage }) => {
+              await recordUsage({
+                tenantId,
+                userId,
+                feature: "chat",
+                model: modelId,
+                inputTokens: totalUsage?.inputTokens ?? 0,
+                outputTokens: totalUsage?.outputTokens ?? 0,
+              });
+            },
+          });
 
-        return result.toUIMessageStreamResponse({
-          originalMessages: uiMessages,
-          sendReasoning: true,
-          onFinish: async ({ responseMessage }) => {
-            if (!threadId || !responseMessage) return;
-            const { error } = await supabase.from("ai_messages").insert({
-              thread_id: threadId,
-              user_id: userId,
-              role: "assistant",
-              client_id: responseMessage.id,
-              parts: responseMessage.parts as unknown as never,
-            });
-            if (error) console.error("[chat] failed to save assistant message", error.message);
-            await supabase.from("ai_threads").update({ updated_at: new Date().toISOString() }).eq("id", threadId);
-          },
-          onError: (error) => {
-            console.error("[chat] stream error", error);
-            // Take the provider out of rotation so the next message switches automatically.
-            markProviderDown(selected.provider, error);
-            return error instanceof Error ? error.message : "An error occurred.";
-          },
-          headers: {
-            "X-AI-Usage-State": cap.nearLimit ? "near-limit" : "ok",
-            "X-AI-Provider": selected.provider,
-            "Access-Control-Expose-Headers": "X-AI-Usage-State, X-AI-Provider",
-          },
-        });
-
+          return result.toUIMessageStreamResponse({
+            originalMessages: uiMessages,
+            sendReasoning: true,
+            onFinish: async ({ responseMessage }) => {
+              if (!threadId || !responseMessage) return;
+              const { error } = await supabase.from("ai_messages").insert({
+                thread_id: threadId,
+                user_id: userId,
+                role: "assistant",
+                client_id: responseMessage.id,
+                parts: responseMessage.parts as unknown as never,
+              });
+              if (error) console.error("[chat] failed to save assistant message", error.message);
+              await supabase.from("ai_threads").update({ updated_at: new Date().toISOString() }).eq("id", threadId);
+            },
+            onError: (error) => {
+              console.error("[chat] stream error", error);
+              return aiProviderError(error).message;
+            },
+            headers: {
+              "X-AI-Usage-State": cap.nearLimit ? "near-limit" : "ok",
+              "X-AI-Provider": selected.provider,
+              "Access-Control-Expose-Headers": "X-AI-Usage-State, X-AI-Provider",
+            },
+          });
+        } catch (error) {
+          console.error("[chat] Google request failed", error);
+          const failure = aiProviderError(error);
+          return new Response(failure.message, { status: failure.status });
+        }
 
       },
     },

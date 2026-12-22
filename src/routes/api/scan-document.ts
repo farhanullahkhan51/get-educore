@@ -5,8 +5,7 @@ import {
   CAP_REACHED_MESSAGE,
   checkTenantCap,
   createAssistantProvider,
-  createFallbackProvider,
-  markProviderDown,
+  aiProviderError,
   recordUsage,
   resolveTenantId,
   selectChatProvider,
@@ -63,14 +62,12 @@ export const Route = createFileRoute("/api/scan-document")({
 
         const selected = await selectChatProvider();
         if (!selected) return new Response("AI is not configured", { status: 500 });
-        const provider = selected.isFallback
-          ? createFallbackProvider(selected.apiKey)
-          : createAssistantProvider(selected.apiKey);
-        const model = selected.isFallback ? provider.chat(selected.model) : provider.responses(selected.model);
+        const model = createAssistantProvider(selected.apiKey)(selected.model);
 
         try {
           const result = await generateObject({
             model,
+            maxRetries: 0,
             schema,
             messages: [
               {
@@ -99,9 +96,9 @@ export const Route = createFileRoute("/api/scan-document")({
             model: selected.model,
           });
         } catch (error) {
-          markProviderDown(selected.provider, error);
           console.error("scan-document failed", error);
-          return new Response("Could not read this document. Please try again.", { status: 502 });
+          const failure = aiProviderError(error);
+          return new Response(failure.message, { status: failure.status });
         }
       },
     },
