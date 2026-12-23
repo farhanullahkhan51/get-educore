@@ -31,7 +31,7 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
-import { AssistantMenu } from "@/components/assistant/assistant-menu";
+import { AssistantDrawer } from "@/components/assistant/assistant-drawer";
 import { EditableList } from "@/components/layout/editable";
 import { EditModeButton, EditModeBanner } from "@/components/layout/edit-mode-bar";
 import { PullToRefresh } from "@/components/layout/pull-to-refresh";
@@ -209,7 +209,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const paletteItems = NAV.filter(
     (item) => (user?.roles.some((r) => item.roles.includes(r)) ?? false) && (!item.feature || ent.can(item.feature)),
   ).map((item) => ({ to: item.to, label: item.label, icon: item.icon }));
-  if (ent.can("ai_assistant")) paletteItems.push({ to: "/assistant", label: "AI Assistant", icon: BookOpen });
 
   const navList = (onNavigate?: () => void) => (
     <EditableList
@@ -319,7 +318,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-1">
             <CommandPalette items={paletteItems} />
             {ent.can("edit_mode") && <EditModeButton />}
-            {ent.can("ai_assistant") && <AssistantMenu />}
+            {ent.can("ai_assistant") && <AssistantDrawer />}
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Open navigation" className="md:hidden">

@@ -45,12 +45,8 @@ import { Route as AuthenticatedStudentsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
 import { Route as AuthenticatedTrackSwitchRouteImport } from './routes/_authenticated/track-switch'
 import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
-import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiScanDocumentRouteImport } from './routes/api/scan-document'
-import { Route as ApiTranscribeRouteImport } from './routes/api/transcribe'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
-import { Route as AuthenticatedAssistantIndexRouteImport } from './routes/_authenticated/assistant.index'
-import { Route as AuthenticatedAssistantThreadIdRouteImport } from './routes/_authenticated/assistant.$threadId'
 import { Route as VerifyChallanIdRouteImport } from './routes/verify.challan.$id'
 import { Route as ApiPublicBillingRemindersRouteImport } from './routes/api/public/billing/reminders'
 import { Route as ApiPublicFeesBankWebhookRouteImport } from './routes/api/public/fees/bank-webhook'
@@ -239,19 +235,9 @@ const AuthenticatedUsersRoute = AuthenticatedUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ApiChatRoute = ApiChatRouteImport.update({
-  id: '/api/chat',
-  path: '/api/chat',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiScanDocumentRoute = ApiScanDocumentRouteImport.update({
   id: '/api/scan-document',
   path: '/api/scan-document',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiTranscribeRoute = ApiTranscribeRouteImport.update({
-  id: '/api/transcribe',
-  path: '/api/transcribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
@@ -259,18 +245,6 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAssistantIndexRoute =
-  AuthenticatedAssistantIndexRouteImport.update({
-    id: '/assistant/',
-    path: '/assistant/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAssistantThreadIdRoute =
-  AuthenticatedAssistantThreadIdRouteImport.update({
-    id: '/assistant/$threadId',
-    path: '/assistant/$threadId',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const VerifyChallanIdRoute = VerifyChallanIdRouteImport.update({
   id: '/verify/challan/$id',
   path: '/verify/challan/$id',
@@ -325,13 +299,9 @@ export interface FileRoutesByFullPath {
   '/timetable': typeof AuthenticatedTimetableRoute
   '/track-switch': typeof AuthenticatedTrackSwitchRoute
   '/users': typeof AuthenticatedUsersRoute
-  '/api/chat': typeof ApiChatRoute
   '/api/scan-document': typeof ApiScanDocumentRoute
-  '/api/transcribe': typeof ApiTranscribeRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/assistant/$threadId': typeof AuthenticatedAssistantThreadIdRoute
   '/verify/challan/$id': typeof VerifyChallanIdRoute
-  '/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/api/public/billing/reminders': typeof ApiPublicBillingRemindersRoute
   '/api/public/fees/bank-webhook': typeof ApiPublicFeesBankWebhookRoute
 }
@@ -371,13 +341,9 @@ export interface FileRoutesByTo {
   '/timetable': typeof AuthenticatedTimetableRoute
   '/track-switch': typeof AuthenticatedTrackSwitchRoute
   '/users': typeof AuthenticatedUsersRoute
-  '/api/chat': typeof ApiChatRoute
   '/api/scan-document': typeof ApiScanDocumentRoute
-  '/api/transcribe': typeof ApiTranscribeRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/assistant/$threadId': typeof AuthenticatedAssistantThreadIdRoute
   '/verify/challan/$id': typeof VerifyChallanIdRoute
-  '/assistant': typeof AuthenticatedAssistantIndexRoute
   '/api/public/billing/reminders': typeof ApiPublicBillingRemindersRoute
   '/api/public/fees/bank-webhook': typeof ApiPublicFeesBankWebhookRoute
 }
@@ -419,13 +385,9 @@ export interface FileRoutesById {
   '/_authenticated/timetable': typeof AuthenticatedTimetableRoute
   '/_authenticated/track-switch': typeof AuthenticatedTrackSwitchRoute
   '/_authenticated/users': typeof AuthenticatedUsersRoute
-  '/api/chat': typeof ApiChatRoute
   '/api/scan-document': typeof ApiScanDocumentRoute
-  '/api/transcribe': typeof ApiTranscribeRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/_authenticated/assistant/$threadId': typeof AuthenticatedAssistantThreadIdRoute
   '/verify/challan/$id': typeof VerifyChallanIdRoute
-  '/_authenticated/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/api/public/billing/reminders': typeof ApiPublicBillingRemindersRoute
   '/api/public/fees/bank-webhook': typeof ApiPublicFeesBankWebhookRoute
 }
@@ -467,13 +429,9 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/track-switch'
     | '/users'
-    | '/api/chat'
     | '/api/scan-document'
-    | '/api/transcribe'
     | '/.lovable/oauth/consent'
-    | '/assistant/$threadId'
     | '/verify/challan/$id'
-    | '/assistant/'
     | '/api/public/billing/reminders'
     | '/api/public/fees/bank-webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -513,13 +471,9 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/track-switch'
     | '/users'
-    | '/api/chat'
     | '/api/scan-document'
-    | '/api/transcribe'
     | '/.lovable/oauth/consent'
-    | '/assistant/$threadId'
     | '/verify/challan/$id'
-    | '/assistant'
     | '/api/public/billing/reminders'
     | '/api/public/fees/bank-webhook'
   id:
@@ -560,13 +514,9 @@ export interface FileRouteTypes {
     | '/_authenticated/timetable'
     | '/_authenticated/track-switch'
     | '/_authenticated/users'
-    | '/api/chat'
     | '/api/scan-document'
-    | '/api/transcribe'
     | '/.lovable/oauth/consent'
-    | '/_authenticated/assistant/$threadId'
     | '/verify/challan/$id'
-    | '/_authenticated/assistant/'
     | '/api/public/billing/reminders'
     | '/api/public/fees/bank-webhook'
   fileRoutesById: FileRoutesById
@@ -581,9 +531,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
-  ApiChatRoute: typeof ApiChatRoute
   ApiScanDocumentRoute: typeof ApiScanDocumentRoute
-  ApiTranscribeRoute: typeof ApiTranscribeRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   VerifyChallanIdRoute: typeof VerifyChallanIdRoute
   ApiPublicBillingRemindersRoute: typeof ApiPublicBillingRemindersRoute
@@ -844,25 +792,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/chat': {
-      id: '/api/chat'
-      path: '/api/chat'
-      fullPath: '/api/chat'
-      preLoaderRoute: typeof ApiChatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/scan-document': {
       id: '/api/scan-document'
       path: '/api/scan-document'
       fullPath: '/api/scan-document'
       preLoaderRoute: typeof ApiScanDocumentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/transcribe': {
-      id: '/api/transcribe'
-      path: '/api/transcribe'
-      fullPath: '/api/transcribe'
-      preLoaderRoute: typeof ApiTranscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.lovable/oauth/consent': {
@@ -871,20 +805,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/.lovable/oauth/consent'
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/assistant/': {
-      id: '/_authenticated/assistant/'
-      path: '/assistant'
-      fullPath: '/assistant/'
-      preLoaderRoute: typeof AuthenticatedAssistantIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/assistant/$threadId': {
-      id: '/_authenticated/assistant/$threadId'
-      path: '/assistant/$threadId'
-      fullPath: '/assistant/$threadId'
-      preLoaderRoute: typeof AuthenticatedAssistantThreadIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/verify/challan/$id': {
       id: '/verify/challan/$id'
@@ -938,8 +858,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTimetableRoute: typeof AuthenticatedTimetableRoute
   AuthenticatedTrackSwitchRoute: typeof AuthenticatedTrackSwitchRoute
   AuthenticatedUsersRoute: typeof AuthenticatedUsersRoute
-  AuthenticatedAssistantThreadIdRoute: typeof AuthenticatedAssistantThreadIdRoute
-  AuthenticatedAssistantIndexRoute: typeof AuthenticatedAssistantIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -970,8 +888,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTimetableRoute: AuthenticatedTimetableRoute,
   AuthenticatedTrackSwitchRoute: AuthenticatedTrackSwitchRoute,
   AuthenticatedUsersRoute: AuthenticatedUsersRoute,
-  AuthenticatedAssistantThreadIdRoute: AuthenticatedAssistantThreadIdRoute,
-  AuthenticatedAssistantIndexRoute: AuthenticatedAssistantIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -988,9 +904,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
-  ApiChatRoute: ApiChatRoute,
   ApiScanDocumentRoute: ApiScanDocumentRoute,
-  ApiTranscribeRoute: ApiTranscribeRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   VerifyChallanIdRoute: VerifyChallanIdRoute,
   ApiPublicBillingRemindersRoute: ApiPublicBillingRemindersRoute,

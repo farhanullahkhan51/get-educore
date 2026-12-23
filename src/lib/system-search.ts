@@ -55,7 +55,6 @@ export const SEARCH_SOURCES: SearchSource[] = [
   {"table": "tenants", "to": "/platform", "label": "Institutions", "text": ["custom_domain", "name", "slug"], "enums": {"academic_system": Constants.public.Enums.academic_system, "custom_domain_status": Constants.public.Enums.custom_domain_status, "status": Constants.public.Enums.tenant_status}, "numbers": [], "refs": [], "dates": {}},
   {"table": "plan_tiers", "to": "/platform", "label": "Plans", "text": ["description", "name"], "enums": {}, "numbers": ["ai_message_limit", "campus_limit", "price_monthly_pkr", "price_monthly_usd", "price_yearly_pkr", "price_yearly_usd", "sort_order", "staff_limit", "student_limit"], "refs": [], "dates": {}},
   {"table": "signup_requests", "to": "/platform", "label": "Signup requests", "text": ["city", "contact_name", "email", "institution_name", "phone", "requested_slug", "status"], "enums": {"academic_system": Constants.public.Enums.academic_system}, "numbers": [], "refs": [], "dates": {}},
-  {"table": "ai_threads", "to": "/assistant", "label": "Conversations", "text": ["title"], "enums": {}, "numbers": [], "refs": [], "dates": {}},
 ];
 
 export function accessibleSources(paths: readonly string[]) {

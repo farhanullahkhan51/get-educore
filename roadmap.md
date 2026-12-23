@@ -16,3 +16,6 @@
 - [x] New admission identification and fee breakdowns
 
 - [x] Google-only assistant, scanning, and voice with no paid fallback; provider isolation and quota errors tested.
+- [x] Assistant rebuilt to match ONground's: fresh-chat drawer, history, English/Urdu, spreadsheet and Google Sheets import, confirm cards, lean limits, free Google model rotation.
+- [ ] Platform Admin school password reset tool
+- [ ] SMS & WhatsApp communication gateway

@@ -324,6 +324,48 @@ export type Database = {
           },
         ]
       }
+      assistant_messages: {
+        Row: {
+          cards: NonNullable<Json>
+          content: string
+          conversation_id: string | null
+          created_at: string
+          id: number
+          role: string
+          tenant_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cards?: NonNullable<Json>
+          content: string
+          conversation_id?: string | null
+          created_at?: string
+          id?: never
+          role: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Update: {
+          cards?: NonNullable<Json>
+          content?: string
+          conversation_id?: string | null
+          created_at?: string
+          id?: never
+          role?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_messages_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attendance_records: {
         Row: {
           campus_id: string

@@ -2,11 +2,39 @@ import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-/** Fixed free-tier-capable model; never accept a paid model override. */
-const DEFAULT_CHAT_MODEL = "gemini-3.5-flash-lite";
+/**
+ * Google's free-tier Gemini models, fastest first. The next one is tried only when Google says a model is
+ * overloaded, unknown, rate-limited or does not answer in time. Never accept an override or a paid model here.
+ */
+export const GOOGLE_MODELS = ["gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest"] as const;
 
 export function getChatModelId(): string {
-  return DEFAULT_CHAT_MODEL;
+  return GOOGLE_MODELS[0];
+}
+
+/** Whether a failed Google call may be repeated on the next Google model. Everything else stops. */
+export function canTryNextModel(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const name = "name" in error ? String(error.name) : "";
+  if (name === "TimeoutError" || name === "AbortError") return true;
+  const status = "statusCode" in error ? Number(error.statusCode) : 0;
+  return status === 503 || status === 404 || status === 429;
+}
+
+/** Runs one Google call, moving down the model list only for the failures above. */
+export async function withGoogleModels<T>(call: (model: string) => Promise<T>, startAt = 0): Promise<{ value: T; model: string; index: number }> {
+  let last: unknown;
+  for (let i = startAt; i < GOOGLE_MODELS.length; i++) {
+    const model = GOOGLE_MODELS[i] ?? GOOGLE_MODELS[0];
+    try {
+      return { value: await call(model), model, index: i };
+    } catch (error) {
+      last = error;
+      console.error("[assistant] Google model unavailable", model, error instanceof Error ? error.message.slice(0, 300) : error);
+      if (!canTryNextModel(error)) break;
+    }
+  }
+  throw last;
 }
 
 export function getGeminiKey(): string | undefined {
@@ -49,6 +77,8 @@ export function aiProviderError(error: unknown): { status: number; message: stri
 const RATES: Record<string, { input: number; output: number }> = {
   default: { input: 0.3, output: 2.5 },
   "gemini-3.5-flash-lite": { input: 0.3, output: 2.5 },
+  "gemini-flash-lite-latest": { input: 0.3, output: 2.5 },
+  "gemini-flash-latest": { input: 0.3, output: 2.5 },
   "gpt-5.6-sol": { input: 1.25, output: 10 },
   "gpt-5.6-terra": { input: 0.5, output: 4 },
   "gpt-5.6-luna": { input: 0.1, output: 0.8 },
